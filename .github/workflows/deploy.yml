@@ -64,15 +64,15 @@ jobs:
           cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
           use-oidc: true
 
-      - name: Detect day-1 bootstrap (whether MARTS.FCT_TICKET_SALES already exists in PROD)
+      - name: Detect day-1 bootstrap (whether MARTS.AGG_DAILY_TICKET_SALES already exists in PROD)
         id: bootstrap_check
         run: |
           count="$(snow sql -x --role DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_PROD --warehouse DBT_PROJECT_EXAMPLE_ADMIN_WH \
-            --format json -q "SHOW TABLES LIKE 'FCT_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_PROD.MARTS" 2>/dev/null \
+            --format json -q "SHOW DYNAMIC TABLES LIKE 'AGG_DAILY_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_PROD.MARTS" 2>/dev/null \
             | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d, list) else 0)' 2>/dev/null || echo 0)"
           if [[ "$count" == "0" ]]; then
             echo "day1=true" >> "$GITHUB_OUTPUT"
-            echo "PROD MARTS not created yet: running day-1 Phase 1 (initial_deployment=true) before dbt"
+            echo "PROD MARTS not fully bootstrapped yet: running Phase 1 (initial_deployment=true) before dbt"
           else
             echo "day1=false" >> "$GITHUB_OUTPUT"
           fi
@@ -133,10 +133,10 @@ jobs:
 
       - name: dbt build (PROD)
         env:
-          FULL_REFRESH: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',dbt-full-refresh,') }}
+          FULL_REFRESH: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',dbt-full-refresh,') || steps.bootstrap_check.outputs.day1 == 'true' }}
         run: |
           if [[ "$FULL_REFRESH" == "true" ]]; then
-            echo "- dbt: build --full-refresh (the merged PR is labeled dbt-full-refresh)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- dbt: build --full-refresh (dbt-full-refresh label or day-1 bootstrap)" >> "$GITHUB_STEP_SUMMARY"
             scripts/demo.sh dbt build --full-refresh
           else
             scripts/demo.sh dbt build

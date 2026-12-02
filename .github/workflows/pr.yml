@@ -176,15 +176,15 @@ jobs:
           project-path: dcm
           snowflake-user: SVC_DBT_PROJECT_EXAMPLE_CI
 
-      - name: Detect day-1 bootstrap (whether MARTS.FCT_TICKET_SALES already exists in CI)
+      - name: Detect day-1 bootstrap (whether MARTS.AGG_DAILY_TICKET_SALES already exists in CI)
         id: bootstrap_check
         run: |
           count="$(snow sql -x --role DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_CI --warehouse DBT_PROJECT_EXAMPLE_ADMIN_WH \
-            --format json -q "SHOW TABLES LIKE 'FCT_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_CI.MARTS" 2>/dev/null \
+            --format json -q "SHOW DYNAMIC TABLES LIKE 'AGG_DAILY_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_CI.MARTS" 2>/dev/null \
             | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d, list) else 0)' 2>/dev/null || echo 0)"
           if [[ "$count" == "0" ]]; then
             echo "day1=true" >> "$GITHUB_OUTPUT"
-            echo "CI MARTS not created yet: running day-1 Phase 1 (initial_deployment=true) before dbt"
+            echo "CI MARTS not fully bootstrapped yet: running Phase 1 (initial_deployment=true) before dbt"
           else
             echo "day1=false" >> "$GITHUB_OUTPUT"
           fi
@@ -248,7 +248,7 @@ jobs:
         id: dbt
         env:
           DBT_FULL_BUILD: ${{ steps.changes.outputs.dcm == 'true' || steps.bootstrap_check.outputs.day1 == 'true' }}
-          DBT_FULL_REFRESH: ${{ contains(github.event.pull_request.labels.*.name, 'dbt-full-refresh') }}
+          DBT_FULL_REFRESH: ${{ contains(github.event.pull_request.labels.*.name, 'dbt-full-refresh') || steps.bootstrap_check.outputs.day1 == 'true' }}
         run: scripts/demo.sh dbt-ci
 
       - name: How to recover a failed dbt build
