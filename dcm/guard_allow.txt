@@ -1,0 +1,8 @@
+# Reviewed exceptions to scripts/dcm_plan_guard.py: one pattern per line, e.g.
+#   COLUMN:*.RAW.CUSTOMERS.CUSTOMER_SEGMENT     a column removal in a contract release
+#   DROP:TABLE:*.RAW.OLD_TABLE                  a table drop
+#   UNMASK:*.RAW.CUSTOMERS.PHONE                a masking policy removal
+#   UNROW:*.RAW.CUSTOMERS                       a row access policy removal
+# The workflows read this file only for pull requests labeled allow-destructive (and for
+# the PROD deploy of such a merged pull request). CODEOWNERS routes it to governance.
+# Remove an entry once its contract release has reached PROD.

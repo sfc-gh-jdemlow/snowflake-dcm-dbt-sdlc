@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: rpt_revenue_by_segment_monthly
+    description: >
+      Monthly revenue, tickets, and distinct buyers by guest segment and ticket category.
+      An enforced contract: dbt fails the build if the query stops producing exactly these
+      columns and types. ANALYST reads it through DCM's future grants on REPORTING.
+    config:
+      contract:
+        enforced: true
+      meta:
+        owner: dbt
+        consumers: ANALYST
+    columns:
+      - name: purchase_month
+        data_type: date
+        description: First day of the purchase month.
+        constraints:
+          - type: not_null
+      - name: customer_segment
+        data_type: varchar(30)
+        description: '{{ doc("customer_segment") }}'
+        constraints:
+          - type: not_null
+      - name: ticket_category
+        data_type: varchar(30)
+        description: Ticket category from the seed.
+      - name: sales_count
+        data_type: number(18,0)
+        description: Number of sales.
+      - name: tickets_sold
+        data_type: number(18,0)
+        description: Sum of tickets across sales.
+      - name: customers
+        data_type: number(18,0)
+        description: Distinct buying guests.
+      - name: revenue
+        data_type: number(18,2)
+        description: Sum of purchase_amount in USD.
+        data_tests:
+          - not_null
+
+  - name: rpt_revenue_by_loyalty_tier
+    description: >
+      Monthly revenue and distinct buyers by loyalty tier (Step 4). Added as a new contracted
+      model so the existing report's contract is untouched by the schema change.
+    config:
+      contract:
+        enforced: true
+      meta:
+        owner: dbt
+        consumers: ANALYST
+        introduced_by: changes/step4_dbt_adopt_loyalty_tier.patch
+    columns:
+      - name: purchase_month
+        data_type: date
+        description: First day of the purchase month.
+        constraints:
+          - type: not_null
+      - name: loyalty_tier
+        data_type: varchar(20)
+        description: '{{ doc("loyalty_tier") }}'
+        constraints:
+          - type: not_null
+      - name: sales_count
+        data_type: number(18,0)
+        description: Number of sales.
+      - name: customers
+        data_type: number(18,0)
+        description: Distinct buying guests.
+      - name: revenue
+        data_type: number(18,2)
+        description: Sum of purchase_amount in USD.
+        data_tests:
+          - not_null

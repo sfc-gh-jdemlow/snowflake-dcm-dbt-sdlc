@@ -1,0 +1,80 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: DEV
+
+# DCM half of the demo: one DCM project object per environment, created by
+# setup/00_bootstrap.sql and owned by a different role per environment:
+#   DEV  -> <prefix>_DCM_DEPLOYER_DEV   developers (scripts/demo.sh)
+#   CI   -> <prefix>_DCM_DEPLOYER_CI    the CI service user only (.github/workflows/pr.yml)
+#   PROD -> <prefix>_DCM_DEPLOYER_PROD  the PROD service user only (.github/workflows/deploy.yml)
+# A DCM project cannot define its own parent database, so the project objects live in
+# <prefix>_ADMIN.DCM and DEFINE the <prefix>_<ENV> database. account_identifier and
+# project_owner are read by the official snowflakedb/snowflake-actions DCM actions, so
+# environment configuration lives here, not in GitHub secrets. In a multi-account setup only
+# account_identifier changes per target.
+# Placeholder account_identifier values keep real org/account names out of source control.
+# GitHub workflows inject vars.SNOWFLAKE_ACCOUNT via scripts/ci/set_account.sh; locally,
+# scripts/demo.sh renders a working copy into build/dcm/ using SNOWFLAKE_ACCOUNT from
+# config/demo.env. In a multi-account setup, set a distinct account_identifier per target.
+targets:
+  DEV:
+    account_identifier: '<YOUR_SNOWFLAKE_ACCOUNT>'
+    project_name: 'DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV'
+    project_owner: DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_DEV
+    templating_config: DEV
+  CI:
+    account_identifier: '<YOUR_SNOWFLAKE_ACCOUNT>'
+    project_name: 'DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_CI'
+    project_owner: DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_CI
+    templating_config: CI
+  PROD:
+    account_identifier: '<YOUR_SNOWFLAKE_ACCOUNT>'
+    project_name: 'DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_PROD'
+    project_owner: DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_PROD
+    templating_config: PROD
+
+# Non-SQL assets referenced via asset://<name>/ in DEFINE STREAMLIT (07_serve_and_attachments.sql).
+assets:
+  revenue_app:
+    path: 'streamlit/revenue_app/**/*'
+
+# The official actions run `snow dcm plan|deploy --target <T>` with no -D variables, so every
+# value CI and PROD need is set here. scripts/demo.sh adds -D overrides only for DEV.
+templating:
+  defaults:
+    prefix: 'DBT_PROJECT_EXAMPLE'
+    # Set to true ONLY on day 1 of a brand-new empty environment before dbt has created
+    # MARTS tables; skips 07_serve_and_attachments.sql until after the first dbt build.
+    initial_deployment: false
+    # Optional override when prefix is customized (e.g., per-developer DEV environments)
+    # so 06_orchestration.sql still grants TRANSFORMER to the real deployer role.
+    deployer_role: ''
+    wh_size: 'XSMALL'
+    wh_auto_suspend: 60
+    retention_days: 1
+    # Comma-separated, unquoted UPPERCASE user names that receive the functional roles
+    # (LOADER, TRANSFORMER, ANALYST, and PII_READER when pii_reader_for_users is true).
+    # DEV gets the developer from scripts/demo.sh (-D), so no human identity is committed;
+    # CI and PROD name their service user below.
+    functional_role_users: ''
+    pii_reader_for_users: true
+    # 06_orchestration.sql: the scheduled dbt build. Only PROD runs it.
+    dbt_task_state: 'SUSPENDED'
+    dbt_task_schedule: 'USING CRON 0 6 * * * UTC'
+    # 04_access.sql: PROD grants CI read access to STAGING and MARTS plus MONITOR on the dbt
+    # project object, so Slim CI can import PROD state and --defer to PROD relations.
+    grant_ci_defer: false
+  configurations:
+    DEV:
+      env: 'DEV'
+    CI:
+      env: 'CI'
+      functional_role_users: 'SVC_DBT_PROJECT_EXAMPLE_CI'
+    PROD:
+      env: 'PROD'
+      retention_days: 7
+      functional_role_users: 'SVC_DBT_PROJECT_EXAMPLE_PROD'
+      # The PROD pipeline never reads PII in clear text.
+      pii_reader_for_users: false
+      dbt_task_state: 'STARTED'
+      grant_ci_defer: true

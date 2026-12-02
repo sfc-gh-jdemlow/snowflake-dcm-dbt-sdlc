@@ -1,0 +1,175 @@
+# Merge to main -> PROD (gated by the `PROD` GitHub Environment and required reviewers).
+# DCM first, then dbt, in the same order the pull request ran in CI:
+#   DCM plan -> guard -> DCM deploy (with post_deploy) -> dcm test (skipped while RAW is empty)
+#   -> dbt deploy (no --force) -> dbt build -> post-dbt DCM plan (+ re-attach on --full-refresh
+#   or day-1 bootstrap) -> refresh DTs -> validation
+# Only SVC_DBT_PROJECT_EXAMPLE_PROD holds the PROD deployer role, and its OIDC subject only
+# matches jobs approved for the `PROD` environment (`<repo>:environment:PROD`).
+# workflow_dispatch re-applies main (for example to repair drift; docs/SDLC.md).
+name: Deploy PROD
+
+on:
+  push:
+    branches: [main]
+    paths: ["dcm/**", "dbt/**"]
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: dbt-project-example-prod
+  cancel-in-progress: false
+
+env:
+  DEMO_CONFIG: config/ci.env
+  SNOWFLAKE_CLI_VERSION: "3.34.0"
+
+jobs:
+  prod:
+    name: prod
+    if: github.ref == 'refs/heads/main' && vars.SNOWFLAKE_ACCOUNT != ''
+    environment: PROD
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write # the official actions comment the plan and deploy on the merged PR
+    env:
+      ENV: PROD
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_PROD
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+      # PROD builds can overlap the scheduled task; per-query artifacts are kept regardless.
+      DBT_WRITEBACK: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: Labels of the merged pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          labels="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '[.[0].labels[]?.name] | join(",")' || true)"
+          echo "labels=${labels}" >> "$GITHUB_OUTPUT"
+          echo "merged pull request labels: ${labels:-none}"
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: Detect day-1 bootstrap (whether MARTS.FCT_TICKET_SALES already exists in PROD)
+        id: bootstrap_check
+        run: |
+          count="$(snow sql -x --role DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_PROD --warehouse DBT_PROJECT_EXAMPLE_ADMIN_WH \
+            --format json -q "SHOW TABLES LIKE 'FCT_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_PROD.MARTS" 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d, list) else 0)' 2>/dev/null || echo 0)"
+          if [[ "$count" == "0" ]]; then
+            echo "day1=true" >> "$GITHUB_OUTPUT"
+            echo "PROD MARTS not created yet: running day-1 Phase 1 (initial_deployment=true) before dbt"
+          else
+            echo "day1=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Day-1 Phase 1 DCM plan & deploy (PROD, initial_deployment=true)
+        if: steps.bootstrap_check.outputs.day1 == 'true'
+        env:
+          DCM_EXTRA_VARS: "initial_deployment=true"
+          CONFIRM: "yes"
+        run: |
+          scripts/demo.sh dcm-plan
+          scripts/demo.sh dcm-deploy "prod-day1-phase1-${GITHUB_RUN_ID}"
+
+      - name: DCM plan (PROD)
+        if: steps.bootstrap_check.outputs.day1 != 'true'
+        uses: snowflakedb/snowflake-actions/dcm/plan@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: PROD
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_PROD
+          create-if-not-exists: "false"
+          comment-on-pr: "true"
+
+      - name: Plan guard (PROD)
+        id: guard
+        if: steps.bootstrap_check.outputs.day1 != 'true'
+        env:
+          GUARD_ALLOW_FILE: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',allow-destructive,') && 'dcm/guard_allow.txt' || '' }}
+        run: |
+          args=(dcm/out/plan_result.json --summary-md build/plan_summary_PROD.md --title "DCM plan for PROD")
+          if [[ -n "$GUARD_ALLOW_FILE" ]]; then args+=(--allow-file "$GUARD_ALLOW_FILE"); fi
+          rc=0
+          python3 scripts/dcm_plan_guard.py "${args[@]}" || rc=$?
+          cat build/plan_summary_PROD.md >> "$GITHUB_STEP_SUMMARY"
+          echo "changes=$(jq '.changeset | length' dcm/out/plan_result.json)" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+
+      - name: Refresh the OIDC token
+        if: steps.bootstrap_check.outputs.day1 != 'true' && steps.guard.outputs.changes != '0'
+        run: scripts/ci/oidc_token.sh
+
+      - name: DCM deploy (PROD)
+        if: steps.bootstrap_check.outputs.day1 != 'true' && steps.guard.outputs.changes != '0'
+        uses: snowflakedb/snowflake-actions/dcm/deploy@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: PROD
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_PROD
+          allow-drops: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',allow-destructive,') }}
+          post-scripts-path: "post_deploy"
+          comment-on-pr: "true"
+
+      - name: Test the RAW contract (dcm test)
+        run: scripts/demo.sh dcm-test
+
+      - name: dbt deploy (PROD object, no --force)
+        run: scripts/demo.sh dbt-deploy
+
+      - name: dbt build (PROD)
+        env:
+          FULL_REFRESH: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',dbt-full-refresh,') }}
+        run: |
+          if [[ "$FULL_REFRESH" == "true" ]]; then
+            echo "- dbt: build --full-refresh (the merged PR is labeled dbt-full-refresh)" >> "$GITHUB_STEP_SUMMARY"
+            scripts/demo.sh dbt build --full-refresh
+          else
+            scripts/demo.sh dbt build
+          fi
+
+      - name: Post-dbt DCM plan & deploy (creates SERVE on day 1; re-attaches policies/tags after --full-refresh)
+        env:
+          DAY1: ${{ steps.bootstrap_check.outputs.day1 }}
+          FULL_REFRESH: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',dbt-full-refresh,') }}
+          GUARD_ALLOW_FILE: ${{ contains(format(',{0},', steps.pr.outputs.labels), ',allow-destructive,') && 'dcm/guard_allow.txt' || '' }}
+          CONFIRM: "yes"
+        run: |
+          scripts/demo.sh dcm-plan
+          changes="$(jq '.changeset | length' dcm/out/plan_result.json)"
+          if [[ "$changes" != "0" && ( "$DAY1" == "true" || "$FULL_REFRESH" == "true" ) ]]; then
+            echo "Post-dbt DCM deploy (${changes} change(s): day1=${DAY1}, full_refresh=${FULL_REFRESH})"
+            scripts/demo.sh dcm-deploy "prod-post-dbt-${GITHUB_RUN_ID}"
+          fi
+
+      - name: Refresh Dynamic Tables (MARTS and SERVE)
+        run: scripts/demo.sh refresh-dts
+
+      - name: Validation SQL (PROD)
+        run: scripts/demo.sh validate
+
+      - name: Keep logs and DCM output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prod-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dcm/out/
+            build/logs/
+            build/plan_summary_PROD.md
+          if-no-files-found: ignore
+          retention-days: 90

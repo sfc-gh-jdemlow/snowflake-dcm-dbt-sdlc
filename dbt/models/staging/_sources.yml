@@ -1,0 +1,97 @@
+version: 2
+
+sources:
+  - name: raw
+    description: '{{ doc("raw_source") }}'
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 7, period: day}
+        error_after: {count: 30, period: day}
+      meta:
+        owner: DCM
+        contract: dcm/sources/definitions/02_landing.sql
+    tables:
+      - name: customers
+        identifier: CUSTOMERS
+        description: >
+          Guest profile snapshot. FIRST_NAME, LAST_NAME, EMAIL, and PHONE carry the DCM
+          masking policy PII_STRING_MASK and the PII_TYPE tag; dbt reads them masked.
+        columns:
+          - name: customer_id
+            description: '{{ doc("customer_id") }}'
+            data_tests:
+              - not_null
+              - unique
+          - name: first_name
+            description: Masked personal data (PII_TYPE = NAME). Not used by dbt.
+            config:
+              meta: {pii: true, masking_policy: PII_STRING_MASK}
+          - name: last_name
+            description: Masked personal data (PII_TYPE = NAME). Not used by dbt.
+            config:
+              meta: {pii: true, masking_policy: PII_STRING_MASK}
+          - name: email
+            description: Masked personal data (PII_TYPE = EMAIL); only its domain is used.
+            config:
+              meta: {pii: true, masking_policy: PII_STRING_MASK}
+          - name: phone
+            description: Masked personal data (PII_TYPE = PHONE). Not used by dbt.
+            config:
+              meta: {pii: true, masking_policy: PII_STRING_MASK}
+          - name: customer_segment
+            description: '{{ doc("customer_segment") }}'
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["local_pass_holder", "weekend_warrior", "vacation_family", "day_tripper",
+                             "expert_skier", "group_corporate", "beginner"]
+          - name: _loaded_at
+            description: '{{ doc("loaded_at") }}'
+          - name: discount_amount
+            description: Discount applied to the sale in USD (nullable; added via expand -> adopt).
+          - name: loyalty_tier
+            description: '{{ doc("loyalty_tier") }}'
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["BRONZE", "SILVER", "GOLD", "PLATINUM"]
+
+      - name: ticket_sales
+        identifier: TICKET_SALES
+        description: Append-only ticket sales; every batch adds new files.
+        columns:
+          - name: sale_id
+            description: '{{ doc("sale_id") }}'
+            data_tests:
+              - not_null
+              - unique
+          - name: customer_id
+            description: '{{ doc("customer_id") }}'
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'customers')
+                    field: customer_id
+          - name: ticket_type_id
+            description: Ticket type key; joins the ticket_types seed.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: ref('ticket_types')
+                    field: ticket_type_id
+          - name: purchase_amount
+            description: '{{ doc("purchase_amount") }}'
+            data_tests:
+              - not_null
+          - name: sales_channel
+            description: online, ticket_window, or partner.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["online", "ticket_window", "partner"]
+          - name: _loaded_at
+            description: '{{ doc("loaded_at") }}'

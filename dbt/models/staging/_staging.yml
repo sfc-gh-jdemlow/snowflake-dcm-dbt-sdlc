@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      One row per guest from RAW.CUSTOMERS, with personal data removed. The email domain is
+      derived from the masked email, so it is identical for every role.
+    columns:
+      - name: customer_id
+        description: '{{ doc("customer_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_segment
+        description: '{{ doc("customer_segment") }}'
+      - name: home_state
+        description: Two-letter US state of residence.
+      - name: signup_date
+        description: Date the guest profile was created.
+      - name: email_domain
+        description: '{{ doc("email_domain") }}'
+        data_tests:
+          - not_null
+      - name: loyalty_tier
+        description: '{{ doc("loyalty_tier") }}'
+      - name: _source_file
+        description: Stage file the row came from.
+      - name: _loaded_at
+        description: '{{ doc("loaded_at") }}'
+
+  - name: stg_ticket_sales
+    description: One row per ticket sale from RAW.TICKET_SALES.
+    columns:
+      - name: sale_id
+        description: '{{ doc("sale_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: '{{ doc("customer_id") }}'
+      - name: ticket_type_id
+        description: Ticket type key; joins the ticket_types seed.
+      - name: purchase_date
+        description: Date the ticket was bought.
+      - name: visit_date
+        description: First planned ski day.
+      - name: quantity
+        description: Tickets in the sale.
+      - name: unit_price
+        description: Price per ticket in USD.
+      - name: purchase_amount
+        description: '{{ doc("purchase_amount") }}'
+      - name: discount_amount
+        description: Discount applied to the sale in USD (nullable).
+      - name: sales_channel
+        description: online, ticket_window, or partner.
+      - name: _source_file
+        description: Stage file the row came from.
+      - name: _loaded_at
+        description: '{{ doc("loaded_at") }}'
+
+unit_tests:
+  - name: stg_customers_keeps_only_the_email_domain
+    description: >
+      Non-PII roles receive '*****@<domain>' from the masking policy, PII_READER receives the
+      clear-text email. Both must produce the same lowercase domain, and NULL stays NULL.
+    model: stg_customers
+    given:
+      - input: source('raw', 'customers')
+        rows:
+          - {customer_id: C1, customer_segment: day_tripper, email: "*****@example.com"}
+          - {customer_id: C2, customer_segment: beginner, email: "Wren.Pine2@Example.ORG"}
+          - {customer_id: C3, customer_segment: beginner, email: null}
+    expect:
+      rows:
+        - {customer_id: C1, email_domain: example.com}
+        - {customer_id: C2, email_domain: example.org}
+        - {customer_id: C3, email_domain: null}

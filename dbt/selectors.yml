@@ -1,0 +1,26 @@
+selectors:
+  - name: incremental_models
+    description: Staging views, seeds, and incremental merge marts (merged during the dbt run).
+    definition:
+      union:
+        - method: fqn
+          value: ticket_types
+          indirect_selection: cautious
+        - method: config.materialized
+          value: view
+          indirect_selection: cautious
+        - method: config.materialized
+          value: incremental
+          indirect_selection: cautious
+
+  - name: dynamic_tables
+    description: dbt-managed Dynamic Table models (applied by dbt run; refreshed by DCM task DAG).
+    definition:
+      method: config.materialized
+      value: dynamic_table
+
+  - name: reporting_tables
+    description: Enforced-contract reporting tables built after Dynamic Tables refresh.
+    definition:
+      method: tag
+      value: reporting

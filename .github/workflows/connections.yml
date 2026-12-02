@@ -1,0 +1,137 @@
+# Manual setup and debugging check (mirrors upstream DCM_1_Test_Connections.yml plus OIDC claims):
+#   claims           prints the OIDC subject each GitHub Environment receives (no Snowflake access)
+#   parse-manifest   reads dcm/manifest.yml targets via snowflakedb/snowflake-actions/dcm/parse-manifest
+#   connection-test  matrix over the CI and PROD manifest targets using matching GitHub Environments
+#   planner-test     verifies the PROD_PLAN environment + SVC_DBT_PROJECT_EXAMPLE_PLANNER (PLAN only)
+name: Connections
+
+on:
+  workflow_dispatch: {}
+
+permissions: {}
+
+env:
+  DEMO_CONFIG: config/ci.env
+  SNOWFLAKE_CLI_VERSION: "3.34.0"
+
+jobs:
+  claims:
+    name: OIDC claims (${{ matrix.env }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [CI, PROD_PLAN, PROD]
+    environment: ${{ matrix.env }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show the claims
+        run: scripts/ci/oidc_claims.sh
+
+  parse-manifest:
+    name: Parse DCM manifest
+    if: github.ref == 'refs/heads/main' && vars.SNOWFLAKE_ACCOUNT != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      ci_targets: ${{ steps.filter.outputs.ci_targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Parse manifest targets
+        id: manifest
+        uses: snowflakedb/snowflake-actions/dcm/parse-manifest@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          project-path: dcm
+
+      - name: Exclude local DEV target from CI/PROD connection matrix
+        id: filter
+        env:
+          ALL_TARGETS: ${{ steps.manifest.outputs.targets }}
+        run: |
+          ci_targets="$(jq -c '[.[] | select(. != "DEV")]' <<< "$ALL_TARGETS")"
+          echo "ci_targets=${ci_targets}" >> "$GITHUB_OUTPUT"
+          echo "Targets to test: ${ci_targets}"
+
+  connection-test:
+    name: Connection (${{ matrix.target }})
+    needs: [parse-manifest]
+    if: github.ref == 'refs/heads/main' && vars.SNOWFLAKE_ACCOUNT != ''
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.parse-manifest.outputs.ci_targets) }}
+    environment: ${{ matrix.target }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_${{ matrix.target }}
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: Connection, role, and project check (${{ matrix.target }})
+        uses: snowflakedb/snowflake-actions/dcm/connection-test@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: ${{ matrix.target }}
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_${{ matrix.target }}
+
+      - name: Roles the ${{ matrix.target }} service user can use
+        run: |
+          snow sql -x --format json -q "SELECT CURRENT_USER() AS USER_NAME, CURRENT_ROLE() AS ROLE_NAME, CURRENT_AVAILABLE_ROLES() AS AVAILABLE_ROLES" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  planner-test:
+    name: Connection (PROD_PLAN)
+    if: github.ref == 'refs/heads/main' && vars.SNOWFLAKE_ACCOUNT != ''
+    environment: PROD_PLAN
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_PLANNER
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+      SNOWFLAKE_ROLE: DBT_PROJECT_EXAMPLE_DCM_PLANNER_PROD
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: Verify PLAN-only identity and role
+        run: |
+          snow sql -x --format json -q "SELECT CURRENT_USER() AS USER_NAME, CURRENT_ROLE() AS ROLE_NAME, CURRENT_AVAILABLE_ROLES() AS AVAILABLE_ROLES" \
+            | tee -a "$GITHUB_STEP_SUMMARY"

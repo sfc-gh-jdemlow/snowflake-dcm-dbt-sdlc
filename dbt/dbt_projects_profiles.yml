@@ -1,0 +1,38 @@
+# Read only by dbt Projects on Snowflake (local dbt ignores this file). No credentials: the
+# run is authenticated by the Snowflake session. account/user must be non-empty placeholders
+# (an empty string fails on dbt v2). Names come from env.yml (DBT_PREFIX) so the same files
+# deploy to every environment; `snow dbt deploy --default-target dev|ci|prod` picks the output.
+#
+# role is the TRANSFORMER role DCM defines in dcm/sources/definitions/04_access.sql. A run
+# can only use privileges held by both this role and the calling user or task owner.
+dbt_project_example:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_PREFIX') }}_TRANSFORMER_DEV"
+      warehouse: "{{ env_var('DBT_PREFIX') }}_WH_DEV"
+      database: "{{ env_var('DBT_PREFIX') }}_DEV"
+      schema: STAGING
+      threads: 8
+    # CI: one shared integration environment that every pull request deploys and builds.
+    ci:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_PREFIX') }}_TRANSFORMER_CI"
+      warehouse: "{{ env_var('DBT_PREFIX') }}_WH_CI"
+      database: "{{ env_var('DBT_PREFIX') }}_CI"
+      schema: STAGING
+      threads: 8
+    prod:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_PREFIX') }}_TRANSFORMER_PROD"
+      warehouse: "{{ env_var('DBT_PREFIX') }}_WH_PROD"
+      database: "{{ env_var('DBT_PREFIX') }}_PROD"
+      schema: STAGING
+      threads: 8

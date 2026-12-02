@@ -1,0 +1,52 @@
+# dbt half of the demo: everything that turns DCM-owned RAW tables into analytics.
+# Written for dbt v2 (2.0.0, pinned on the dbt project object) and checked on dbt v1 (1.12.3)
+# with one-run overrides, so it uses only syntax both runtimes accept: `+` config prefixes,
+# configs only for folders that exist, `data_tests:` (not `tests:`), and no packages.
+name: dbt_project_example
+version: "1.0.0"
+profile: dbt_project_example
+require-dbt-version: [">=1.10.0", "<3.0.0"]
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+# Schemas are created and owned by DCM (dcm/sources/definitions/01_infrastructure.sql).
+# generate_schema_name maps each `+schema` to that exact name so dbt never creates schemas.
+# +transient: false keeps Fail-safe active on permanent tables; +copy_grants / +copy_tags
+# preserve DCM-attached tags and grants on replacing reporting tables.
+models:
+  dbt_project_example:
+    +transient: false
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: STAGING
+      +materialized: view
+      +tags: ["staging"]
+    marts:
+      +schema: MARTS
+      +materialized: table
+      +tags: ["marts"]
+    reporting:
+      +schema: REPORTING
+      +materialized: table
+      +copy_grants: true
+      +copy_tags: true
+      +tags: ["reporting"]
+
+seeds:
+  dbt_project_example:
+    +schema: STAGING
+    +quote_columns: false
+    ticket_types:
+      +column_types:
+        duration_days: number(4,0)
+        price: number(10,2)
+
+data_tests:
+  dbt_project_example:
+    +store_failures: true
+    +schema: DBT_TEST_AUDIT

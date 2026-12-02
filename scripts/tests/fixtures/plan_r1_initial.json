@@ -1,0 +1,4293 @@
+{
+ "status": "SUCCESSFUL",
+ "phase": "PLAN",
+ "metadata": {
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "query_id": "00000000-0000-0000-0000-000000000001",
+  "project_name": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV",
+  "user": "DEMO_OPERATOR",
+  "role_name": "DBT_PROJECT_EXAMPLE_DCM_DEPLOYER",
+  "command": "PLAN"
+ },
+ "templating": {
+  "applied_configuration": {
+   "template_variables": {
+    "wh_size": "XSMALL",
+    "demo_users": "DEMO_OPERATOR",
+    "env": "DEV",
+    "retention_days": 1,
+    "prefix": "DBT_PROJECT_EXAMPLE",
+    "wh_auto_suspend": 60
+   },
+   "configuration_name": "DEV"
+  }
+ },
+ "changeset": [
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_ANALYST_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_ANALYST_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Reads MARTS and REPORTING only; no access to RAW"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.MARTS_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS_READ"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON WAREHOUSE DBT_PROJECT_EXAMPLE_WH_DEV",
+        "securable_object_domain": "WAREHOUSE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_WH_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_DCM_DEPLOYER\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DCM_DEPLOYER\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATABASE DBT_PROJECT_EXAMPLE_DEV",
+        "securable_object_domain": "DATABASE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.MARTS_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS_READ"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_READ"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_WRITE",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_WRITE"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.TRANSFORM_BUILD",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.TRANSFORM_BUILD"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FILE_FORMAT DBT_PROJECT_EXAMPLE_DEV.RAW.CSV_FORMAT",
+        "securable_object_domain": "FILE_FORMAT",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.CSV_FORMAT"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON MASKING_POLICY DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK",
+        "securable_object_domain": "MASKING_POLICY",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON ROLE DBT_PROJECT_EXAMPLE_ANALYST_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_ANALYST_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON ROLE DBT_PROJECT_EXAMPLE_LOADER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_LOADER_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON ROLE DBT_PROJECT_EXAMPLE_PII_READER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_PII_READER_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON ROLE DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.DBT_PROJECTS",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.DBT_PROJECTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.DBT_TEST_AUDIT",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.DBT_TEST_AUDIT"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.MARTS",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.PUBLIC",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.PUBLIC"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.RAW",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.REPORTING",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.REPORTING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.STAGING",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.STAGING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON STAGE DBT_PROJECT_EXAMPLE_DEV.RAW.LANDING_STAGE",
+        "securable_object_domain": "STAGE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.LANDING_STAGE"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TAG DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE",
+        "securable_object_domain": "TAG",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON WAREHOUSE DBT_PROJECT_EXAMPLE_WH_DEV",
+        "securable_object_domain": "WAREHOUSE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_WH_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATABASE",
+    "name": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM-managed DEV environment for the DBT_PROJECT_EXAMPLE DCM + dbt demo"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"DBT_PROJECTS\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"DBT_PROJECTS\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Holds the dbt project object (deployed by dbt) and its scheduled task (defined by DCM)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"DBT_TEST_AUDIT\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"DBT_TEST_AUDIT\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "dbt store_failures tables: rows that failed a dbt data test (schema owned by DCM)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"GOVERNANCE\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"GOVERNANCE\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: PII tag, masking policy, and custom data metric functions"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "MASKING_POLICY",
+    "name": "\"PII_STRING_MASK\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"GOVERNANCE\".\"PII_STRING_MASK\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"GOVERNANCE\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "arguments",
+     "value": [
+      {
+       "datatype": "VARCHAR",
+       "name": "VAL"
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "body",
+     "value": "CASE\n        WHEN VAL IS NULL THEN NULL\n        WHEN IS_ROLE_IN_SESSION('DBT_PROJECT_EXAMPLE_PII_READER_DEV') THEN VAL\n        WHEN CONTAINS(VAL, '@') THEN '*****@' || SPLIT_PART(VAL, '@', -1)\n        ELSE '*****'\n    END"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: clear text for PII_READER sessions; otherwise ***** (emails keep only the domain)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "exempt_other_policies",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "return_type",
+     "value": "VARCHAR"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "TAG",
+    "name": "\"PII_TYPE\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"GOVERNANCE\".\"PII_TYPE\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"GOVERNANCE\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "allowed_values",
+     "value": [
+      "NAME",
+      "EMAIL",
+      "PHONE"
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: classifies columns that hold personal data"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "multi_value",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "propagate",
+     "value": "NONE"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"MARTS\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"MARTS\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "dbt builds dimension and fact tables here; no PII columns (schema owned by DCM)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATABASE_ROLE",
+    "name": "\"MARTS_READ\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"MARTS_READ\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "SELECT on every table and view dbt builds in MARTS and REPORTING"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FUTURE TABLES IN SCHEMA DBT_PROJECT_EXAMPLE_DEV.MARTS",
+        "securable_object_domain": "TABLE",
+        "securable_object_scope": "DBT_PROJECT_EXAMPLE_DEV.MARTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FUTURE TABLES IN SCHEMA DBT_PROJECT_EXAMPLE_DEV.REPORTING",
+        "securable_object_domain": "TABLE",
+        "securable_object_scope": "DBT_PROJECT_EXAMPLE_DEV.REPORTING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FUTURE VIEWS IN SCHEMA DBT_PROJECT_EXAMPLE_DEV.MARTS",
+        "securable_object_domain": "VIEW",
+        "securable_object_scope": "DBT_PROJECT_EXAMPLE_DEV.MARTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FUTURE VIEWS IN SCHEMA DBT_PROJECT_EXAMPLE_DEV.REPORTING",
+        "securable_object_domain": "VIEW",
+        "securable_object_scope": "DBT_PROJECT_EXAMPLE_DEV.REPORTING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.MARTS",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.REPORTING",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.REPORTING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"PUBLIC\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"PUBLIC\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"RAW\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: landing tables (the source contract dbt reads) and the landing stage"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "FILE_FORMAT",
+    "name": "\"CSV_FORMAT\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"CSV_FORMAT\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "binary_format",
+     "value": "HEX"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: header-aware CSV so COPY INTO can MATCH_BY_COLUMN_NAME"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "compression",
+     "value": "AUTO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "date_format",
+     "value": "AUTO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "empty_field_as_null",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "encoding",
+     "value": "UTF8"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "error_on_column_count_mismatch",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "escape",
+     "value": "NONE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "escape_unenclosed_field",
+     "value": "\\"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "field_delimiter",
+     "value": ","
+    },
+    {
+     "kind": "set",
+     "attribute_name": "field_optionally_enclosed_by",
+     "value": "\""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "multi_line",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "null_if",
+     "value": [
+      ""
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "parse_header",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "record_delimiter",
+     "value": "\n"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "skip_blank_lines",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "skip_byte_order_mark",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "skip_header",
+     "value": 0
+    },
+    {
+     "kind": "set",
+     "attribute_name": "time_format",
+     "value": "AUTO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "timestamp_format",
+     "value": "AUTO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trim_space",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "type",
+     "value": "CSV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "TABLE",
+    "name": "\"CUSTOMERS\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"CUSTOMERS\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "automatic_clustering",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "change_tracking",
+     "value": false
+    },
+    {
+     "kind": "collection",
+     "collection_name": "columns",
+     "id_label": "name",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": "CUSTOMER_ID",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Guest business key, e.g. C00001"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(12)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "CUSTOMER_SEGMENT",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Guest persona (7 values); dbt groups revenue by it"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(30)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "EMAIL",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "PII (EMAIL); masked to *****@<domain> unless PII_READER"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(120)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "masking_policy",
+         "value": {
+          "policy": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK"
+         }
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        },
+        {
+         "kind": "collection",
+         "collection_name": "tags",
+         "id_label": "tag",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "value",
+             "value": [
+              "EMAIL"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "FIRST_NAME",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "PII (NAME); masked unless the session holds PII_READER"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(50)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "masking_policy",
+         "value": {
+          "policy": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK"
+         }
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        },
+        {
+         "kind": "collection",
+         "collection_name": "tags",
+         "id_label": "tag",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "value",
+             "value": [
+              "NAME"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "HOME_STATE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Two-letter US state of residence"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(2)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "LAST_NAME",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "PII (NAME); masked unless the session holds PII_READER"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(50)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "masking_policy",
+         "value": {
+          "policy": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK"
+         }
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        },
+        {
+         "kind": "collection",
+         "collection_name": "tags",
+         "id_label": "tag",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "value",
+             "value": [
+              "NAME"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "PHONE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "PII (PHONE); masked unless the session holds PII_READER"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(20)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "masking_policy",
+         "value": {
+          "policy": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_STRING_MASK"
+         }
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        },
+        {
+         "kind": "collection",
+         "collection_name": "tags",
+         "id_label": "tag",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.PII_TYPE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "value",
+             "value": [
+              "PHONE"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "SIGNUP_DATE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Date the guest profile was created"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "DATE"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "_LOADED_AT",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "When COPY INTO scanned the file (drives dbt source freshness)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "TIMESTAMP_LTZ(9)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "_SOURCE_FILE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Stage file the row came from (COPY INTO metadata)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(300)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: guest profile snapshot, fully reloaded each batch"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "data_metric_functions",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "CUSTOMER_ID"
+        ],
+        "desc": "SNOWFLAKE.CORE.DUPLICATE_COUNT(CUSTOMER_ID)",
+        "metric_name": "SNOWFLAKE.CORE.DUPLICATE_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "CUSTOMER_ID_UNIQUE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value = 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "CUSTOMER_ID"
+        ],
+        "desc": "SNOWFLAKE.CORE.NULL_COUNT(CUSTOMER_ID)",
+        "metric_name": "SNOWFLAKE.CORE.NULL_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "CUSTOMER_ID_REQUIRED",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value = 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "nested",
+     "attribute_name": "data_metric_schedule",
+     "changes": [
+      {
+       "kind": "set",
+       "attribute_name": "schedule_type",
+       "value": "TRIGGER_ON_CHANGES"
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_schema_evolution",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "error_logging",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "row_timestamp",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "table_type",
+     "value": "NORMAL"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "STAGE",
+    "name": "\"LANDING_STAGE\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"LANDING_STAGE\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: internal landing zone; LOADER uploads batch files under <batch>/<table>/"
+    },
+    {
+     "kind": "nested",
+     "attribute_name": "copy_options",
+     "changes": [
+      {
+       "kind": "set",
+       "attribute_name": "enforce_length",
+       "value": true
+      },
+      {
+       "kind": "set",
+       "attribute_name": "force",
+       "value": false
+      },
+      {
+       "kind": "set",
+       "attribute_name": "on_error",
+       "value": "ABORT_STATEMENT"
+      },
+      {
+       "kind": "set",
+       "attribute_name": "purge",
+       "value": false
+      },
+      {
+       "kind": "set",
+       "attribute_name": "return_failed_only",
+       "value": false
+      },
+      {
+       "kind": "set",
+       "attribute_name": "truncatecolumns",
+       "value": false
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "directory_table",
+     "value": {
+      "enable": true,
+      "refresh_on_create": false,
+      "auto_refresh": false
+     }
+    },
+    {
+     "kind": "nested",
+     "attribute_name": "file_format",
+     "changes": [
+      {
+       "kind": "set",
+       "attribute_name": "format_name",
+       "value": "DBT_PROJECT_EXAMPLE_DEV.RAW.CSV_FORMAT"
+      },
+      {
+       "kind": "set",
+       "attribute_name": "type",
+       "value": "FORMAT_REF"
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "has_credentials",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "has_encryption_key",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "url",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "TABLE",
+    "name": "\"TICKET_SALES\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"TICKET_SALES\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "automatic_clustering",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "change_tracking",
+     "value": false
+    },
+    {
+     "kind": "collection",
+     "collection_name": "columns",
+     "id_label": "name",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": "CUSTOMER_ID",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Buyer; joins RAW.CUSTOMERS.CUSTOMER_ID"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(12)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "PURCHASE_AMOUNT",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "QUANTITY x UNIT_PRICE in USD"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "NUMBER(12,2)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "PURCHASE_DATE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Date the ticket was bought"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "DATE"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "QUANTITY",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Tickets in the sale"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "NUMBER(4,0)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "SALES_CHANNEL",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "online, ticket_window, or partner"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(20)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "SALE_ID",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Sale business key, e.g. S0000001"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(16)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "TICKET_TYPE_ID",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Joins the dbt seed ticket_types"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(20)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "UNIT_PRICE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Price per ticket in USD"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "NUMBER(10,2)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "VISIT_DATE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "First planned ski day"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "DATE"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "_LOADED_AT",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "When COPY INTO scanned the file (drives dbt incremental + freshness)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "TIMESTAMP_LTZ(9)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "_SOURCE_FILE",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Stage file the row came from (COPY INTO metadata)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(300)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: append-only ticket sales; each batch adds new files"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "data_metric_functions",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "PURCHASE_AMOUNT"
+        ],
+        "desc": "SNOWFLAKE.CORE.MIN(PURCHASE_AMOUNT)",
+        "metric_name": "SNOWFLAKE.CORE.MIN(TABLE(NUMBER))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "PURCHASE_AMOUNT_NOT_NEGATIVE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value >= 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "SALE_ID"
+        ],
+        "desc": "SNOWFLAKE.CORE.DUPLICATE_COUNT(SALE_ID)",
+        "metric_name": "SNOWFLAKE.CORE.DUPLICATE_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "SALE_ID_UNIQUE",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value = 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "SALE_ID"
+        ],
+        "desc": "SNOWFLAKE.CORE.NULL_COUNT(SALE_ID)",
+        "metric_name": "SNOWFLAKE.CORE.NULL_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "SALE_ID_REQUIRED",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value = 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "nested",
+     "attribute_name": "data_metric_schedule",
+     "changes": [
+      {
+       "kind": "set",
+       "attribute_name": "schedule_type",
+       "value": "TRIGGER_ON_CHANGES"
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_schema_evolution",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "error_logging",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "row_timestamp",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "table_type",
+     "value": "NORMAL"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATABASE_ROLE",
+    "name": "\"RAW_READ\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW_READ\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "SELECT on the RAW source tables (PII stays masked by policy)"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.RAW",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "SELECT",
+            "privilege": "SELECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATABASE_ROLE",
+    "name": "\"RAW_WRITE\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW_WRITE\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Load batches into RAW: stage read/write, INSERT and TRUNCATE on RAW tables"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON FILE_FORMAT DBT_PROJECT_EXAMPLE_DEV.RAW.CSV_FORMAT",
+        "securable_object_domain": "FILE_FORMAT",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.CSV_FORMAT"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.RAW",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON STAGE DBT_PROJECT_EXAMPLE_DEV.RAW.LANDING_STAGE",
+        "securable_object_domain": "STAGE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.LANDING_STAGE"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "READ",
+            "privilege": "READ"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "WRITE",
+            "privilege": "WRITE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.CUSTOMERS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "INSERT",
+            "privilege": "INSERT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "TRUNCATE",
+            "privilege": "TRUNCATE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON TABLE DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES",
+        "securable_object_domain": "TABLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW.TICKET_SALES"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "INSERT",
+            "privilege": "INSERT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "TRUNCATE",
+            "privilege": "TRUNCATE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"REPORTING\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"REPORTING\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "dbt builds contracted reporting tables here; ANALYST reads (schema owned by DCM)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "SCHEMA",
+    "name": "\"STAGING\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"STAGING\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "catalog",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "catalog_sync",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "dbt builds staging views and the ticket_types seed here (schema owned by DCM)"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "data_retention_time_in_days",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "default_ddl_collation",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_data_compaction",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "external_volume",
+     "value": ""
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_merge_on_read_behavior",
+     "value": "auto"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "iceberg_version_default",
+     "value": 2
+    },
+    {
+     "kind": "set",
+     "attribute_name": "kind",
+     "value": "PERMANENT"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "log_level",
+     "value": "INFO"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "managed_access",
+     "value": true
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_data_extension_time_in_days",
+     "value": 14
+    },
+    {
+     "kind": "set",
+     "attribute_name": "pipe_execution_paused",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "replace_invalid_characters",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_max_statement_size",
+     "value": "X2LARGE"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "serverless_task_min_statement_size",
+     "value": "XSMALL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "storage_serialization_policy",
+     "value": "OPTIMIZED"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "suspend_task_after_num_failures",
+     "value": 10
+    },
+    {
+     "kind": "set",
+     "attribute_name": "trace_level",
+     "value": "ALWAYS"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_managed_initial_warehouse_size",
+     "value": "MEDIUM"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "user_task_timeout_ms",
+     "value": 3600000
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATABASE_ROLE",
+    "name": "\"TRANSFORM_BUILD\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"TRANSFORM_BUILD\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Create and replace dbt tables and views in STAGING, MARTS, REPORTING, DBT_TEST_AUDIT"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.DBT_TEST_AUDIT",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.DBT_TEST_AUDIT"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE TABLE",
+            "privilege": "CREATE TABLE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE VIEW",
+            "privilege": "CREATE VIEW"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.MARTS",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE TABLE",
+            "privilege": "CREATE TABLE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE VIEW",
+            "privilege": "CREATE VIEW"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.REPORTING",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.REPORTING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE TABLE",
+            "privilege": "CREATE TABLE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE VIEW",
+            "privilege": "CREATE VIEW"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.STAGING",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.STAGING"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE TABLE",
+            "privilege": "CREATE TABLE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE VIEW",
+            "privilege": "CREATE VIEW"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_LOADER_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_LOADER_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Loads synthetic batches into RAW with COPY INTO (neither DCM nor dbt)"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_READ"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_WRITE",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_WRITE"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON WAREHOUSE DBT_PROJECT_EXAMPLE_WH_DEV",
+        "securable_object_domain": "WAREHOUSE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_WH_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_PII_READER_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_PII_READER_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "Reads RAW with PII in clear text (the masking policy checks for this role)"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_READ"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON WAREHOUSE DBT_PROJECT_EXAMPLE_WH_DEV",
+        "securable_object_domain": "WAREHOUSE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_WH_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "dbt profile role: owns the dbt project object and every object dbt builds"
+    },
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.MARTS_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.MARTS_READ"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.RAW_READ",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.RAW_READ"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "DATABASE_ROLE DBT_PROJECT_EXAMPLE_DEV.TRANSFORM_BUILD",
+        "securable_object_domain": "DATABASE_ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.TRANSFORM_BUILD"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON SCHEMA DBT_PROJECT_EXAMPLE_DEV.DBT_PROJECTS",
+        "securable_object_domain": "SCHEMA",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.DBT_PROJECTS"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE DBT PROJECT",
+            "privilege": "CREATE DBT PROJECT"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "CREATE STAGE",
+            "privilege": "CREATE STAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          },
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON WAREHOUSE DBT_PROJECT_EXAMPLE_WH_DEV",
+        "securable_object_domain": "WAREHOUSE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_WH_DEV"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "USAGE",
+            "privilege": "USAGE"
+           },
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "with_grant_option",
+             "value": false
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "WAREHOUSE",
+    "name": "\"DBT_PROJECT_EXAMPLE_WH_DEV\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_WH_DEV\""
+   },
+   "changes": [
+    {
+     "kind": "set",
+     "attribute_name": "auto_resume",
+     "value": "true"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "auto_suspend",
+     "value": 60
+    },
+    {
+     "kind": "set",
+     "attribute_name": "comment",
+     "value": "DCM: compute for loading, dbt runs, and validation in DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "enable_query_acceleration",
+     "value": "true"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_cluster_count",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "max_concurrency_level",
+     "value": 8
+    },
+    {
+     "kind": "set",
+     "attribute_name": "min_cluster_count",
+     "value": 1
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "query_acceleration_max_scale_factor",
+     "value": 8
+    },
+    {
+     "kind": "set",
+     "attribute_name": "scaling_policy",
+     "value": "STANDARD"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "statement_queued_timeout_in_seconds",
+     "value": 3600
+    },
+    {
+     "kind": "set",
+     "attribute_name": "statement_timeout_in_seconds",
+     "value": 18000
+    },
+    {
+     "kind": "set",
+     "attribute_name": "warehouse_size",
+     "value": "X-Small"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "warehouse_type",
+     "value": "STANDARD"
+    }
+   ]
+  },
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "USER",
+    "name": "\"DEMO_OPERATOR\"",
+    "fqn": "\"DEMO_OPERATOR\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_ANALYST_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_ANALYST_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_LOADER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_LOADER_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_PII_READER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_PII_READER_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"SYSADMIN\"",
+    "fqn": "\"SYSADMIN\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_ANALYST_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_ANALYST_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_LOADER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_LOADER_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_PII_READER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_PII_READER_DEV"
+       }
+      },
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ROLE DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV",
+        "securable_object_domain": "ROLE",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_TRANSFORMER_DEV"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

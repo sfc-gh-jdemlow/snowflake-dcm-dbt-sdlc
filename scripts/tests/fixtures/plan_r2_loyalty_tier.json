@@ -1,0 +1,198 @@
+{
+ "status": "SUCCESSFUL",
+ "phase": "PLAN",
+ "metadata": {
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "query_id": "00000000-0000-0000-0000-000000000002",
+  "project_name": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV",
+  "user": "DEMO_OPERATOR",
+  "role_name": "DBT_PROJECT_EXAMPLE_DCM_DEPLOYER",
+  "command": "PLAN"
+ },
+ "templating": {
+  "applied_configuration": {
+   "template_variables": {
+    "wh_size": "XSMALL",
+    "demo_users": "DEMO_OPERATOR",
+    "env": "DEV",
+    "retention_days": 1,
+    "prefix": "DBT_PROJECT_EXAMPLE",
+    "wh_auto_suspend": 60
+   },
+   "configuration_name": "DEV"
+  }
+ },
+ "changeset": [
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "ROLE",
+    "name": "\"DBT_PROJECT_EXAMPLE_DCM_DEPLOYER\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DCM_DEPLOYER\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "grants",
+     "id_label": "grant",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "desc": "ON DATA_METRIC_FUNCTION DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.INVALID_LOYALTY_TIER_COUNT(TABLE(VARCHAR))",
+        "securable_object_domain": "DATA_METRIC_FUNCTION",
+        "securable_object_name": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.INVALID_LOYALTY_TIER_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "privileges",
+         "id_label": "privilege",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": {
+            "desc": "OWNERSHIP",
+            "privilege": "OWNERSHIP"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "CREATE",
+   "object_id": {
+    "domain": "DATA_METRIC_FUNCTION",
+    "name": "\"INVALID_LOYALTY_TIER_COUNT\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"GOVERNANCE\".\"INVALID_LOYALTY_TIER_COUNT\"(TABLE(VARCHAR))",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"GOVERNANCE\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "arguments",
+     "id_label": "name",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": "TABLE_NAME",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "TABLE(VARCHAR)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "attribute_name": "body",
+     "value": "\n    SELECT COUNT(CASE WHEN COLUMN_VALUE NOT IN ('BRONZE', 'SILVER', 'GOLD', 'PLATINUM') THEN 1 END)\n    FROM TABLE_NAME\n"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "is_secure",
+     "value": false
+    },
+    {
+     "kind": "set",
+     "attribute_name": "language",
+     "value": "SQL"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "project",
+     "value": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV"
+    },
+    {
+     "kind": "set",
+     "attribute_name": "return_type",
+     "value": "NUMBER(38,0)"
+    }
+   ]
+  },
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "TABLE",
+    "name": "\"CUSTOMERS\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"CUSTOMERS\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "columns",
+     "id_label": "name",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": "LOYALTY_TIER",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "Guest loyalty tier: BRONZE, SILVER, GOLD, PLATINUM (Step 3: added at the end, nullable)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(20)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "collection",
+     "collection_name": "data_metric_functions",
+     "changes": [
+      {
+       "kind": "added",
+       "item_id": {
+        "columns": [
+         "LOYALTY_TIER"
+        ],
+        "desc": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.INVALID_LOYALTY_TIER_COUNT(LOYALTY_TIER)",
+        "metric_name": "DBT_PROJECT_EXAMPLE_DEV.GOVERNANCE.INVALID_LOYALTY_TIER_COUNT(TABLE(VARCHAR))"
+       },
+       "changes": [
+        {
+         "kind": "collection",
+         "collection_name": "expectations",
+         "changes": [
+          {
+           "kind": "added",
+           "item_id": "LOYALTY_TIER_ACCEPTED_VALUES",
+           "changes": [
+            {
+             "kind": "set",
+             "attribute_name": "expression",
+             "value": "value = 0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

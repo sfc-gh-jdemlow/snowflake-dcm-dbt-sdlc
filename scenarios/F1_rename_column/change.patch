@@ -1,0 +1,11 @@
+--- a/dcm/sources/definitions/02_landing.sql
++++ b/dcm/sources/definitions/02_landing.sql
+@@ -30,7 +30,7 @@
+     LAST_NAME VARCHAR(50) COMMENT 'PII (NAME); masked unless the session holds PII_READER',
+     EMAIL VARCHAR(120) COMMENT 'PII (EMAIL); masked to *****@<domain> unless PII_READER',
+     PHONE VARCHAR(20) COMMENT 'PII (PHONE); masked unless the session holds PII_READER',
+-    CUSTOMER_SEGMENT VARCHAR(30) NOT NULL COMMENT 'Guest persona (7 values); dbt groups revenue by it',
++    SEGMENT VARCHAR(30) NOT NULL COMMENT 'Guest persona (7 values); F1 renamed it from CUSTOMER_SEGMENT',
+     HOME_STATE VARCHAR(2) COMMENT 'Two-letter US state of residence',
+     SIGNUP_DATE DATE COMMENT 'Date the guest profile was created',
+     _SOURCE_FILE VARCHAR(300) COMMENT 'Stage file the row came from (COPY INTO metadata)',

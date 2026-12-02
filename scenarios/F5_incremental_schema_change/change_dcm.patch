@@ -1,0 +1,12 @@
+--- a/dcm/sources/definitions/02_landing.sql
++++ b/dcm/sources/definitions/02_landing.sql
+@@ -54,7 +54,8 @@ DEFINE TABLE {{db}}.RAW.TICKET_SALES (
+     SALES_CHANNEL VARCHAR(20) COMMENT 'online, ticket_window, or partner',
+     _SOURCE_FILE VARCHAR(300) COMMENT 'Stage file the row came from (COPY INTO metadata)',
+     _LOADED_AT TIMESTAMP_LTZ COMMENT 'When COPY INTO scanned the file (drives dbt incremental + freshness)',
+-    DISCOUNT_AMOUNT NUMBER(12,2) COMMENT 'Discount on the sale in USD (F5: added at the end, nullable)'
++    DISCOUNT_AMOUNT NUMBER(12,2) COMMENT 'Discount on the sale in USD (F5: added at the end, nullable)',
++    PROMO_CODE VARCHAR(30) COMMENT 'Promotional code on the sale (F5 replay: added at the end, nullable)'
+ )
+ DATA_RETENTION_TIME_IN_DAYS = {{retention_days}}
+ CHANGE_TRACKING = TRUE

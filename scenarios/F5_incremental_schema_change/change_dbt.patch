@@ -1,0 +1,20 @@
+--- a/dbt/models/staging/stg_ticket_sales.sql
++++ b/dbt/models/staging/stg_ticket_sales.sql
+@@ -10,6 +10,7 @@ select
+     unit_price,
+     purchase_amount,
+     discount_amount,
++    promo_code,
+     sales_channel,
+     _source_file,
+     _loaded_at
+--- a/dbt/models/marts/fct_ticket_sales.sql
++++ b/dbt/models/marts/fct_ticket_sales.sql
+@@ -39,6 +39,7 @@ select
+     sales.unit_price,
+     sales.purchase_amount,
+     sales.discount_amount,
++    sales.promo_code,
+     sales.sales_channel,
+     sales._loaded_at
+ from sales

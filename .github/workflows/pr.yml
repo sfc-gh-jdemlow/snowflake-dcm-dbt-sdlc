@@ -1,0 +1,294 @@
+# Every pull request to main: static checks, a PLAN of PROD that cannot deploy, and a full
+# integration run in the shared CI environment. All three are required checks on main.
+#
+#   static     unit tests, lint (pre-commit), secret scan, leak scan, fixture checksums (no Snowflake)
+#   prod-plan  snow dcm plan --target PROD as the PLAN-only role -> guard -> PR comment
+#   ci-env     DCM plan -> guard -> DCM deploy (CI + post_deploy) -> load fixtures -> dcm test
+#              -> dbt deploy (no --force) -> Slim CI build -> refresh DTs -> post-dbt DCM plan
+#              (re-attach on --full-refresh or day-1 bootstrap) -> validation SQL
+#
+# Authentication: GitHub OIDC in the `CI` GitHub Environment -> Snowflake workload identity
+# federation for SVC_DBT_PROJECT_EXAMPLE_CI (subject <repo>:environment:CI). No secrets are
+# stored. Fork PRs run `static` and cleanly skip the OIDC jobs.
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+# Never cancel a run that may be deploying to CI; a newer push waits for it instead.
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  DEMO_CONFIG: config/ci.env
+  SNOWFLAKE_CLI_VERSION: "3.34.0"
+
+jobs:
+  static:
+    name: static
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Plan guard unit tests
+        run: python3 -m unittest discover -s scripts/tests -v
+
+      - name: Lint (the pre-commit hooks developers run locally)
+        run: pipx run --spec pre-commit==4.6.0 pre-commit run --all-files --show-diff-on-failure
+
+      - name: Secret scan of the full history (gitleaks, checksum-pinned)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .
+
+      - name: Leak scan (internal/account identifiers)
+        run: bash scripts/ci/leak_scan.sh
+
+      - name: Fixture checksums
+        working-directory: data
+        run: sha256sum -c CHECKSUMS.sha256
+
+  prod-plan:
+    name: prod-plan
+    needs: static
+    if: github.event.pull_request.head.repo.full_name == github.repository && vars.SNOWFLAKE_ACCOUNT != ''
+    environment: CI
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      ENV: PROD
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_CI
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+      # PLAN runs with the PROD owner's privileges but cannot deploy. The official dcm/plan
+      # action always uses the manifest's project_owner, which this user does not hold, so
+      # this job calls the CLI through scripts/demo.sh.
+      DCM_PLAN_ROLE: DBT_PROJECT_EXAMPLE_DCM_PLANNER_PROD
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: Plan PROD (PLAN-only role), then the plan guard
+        id: plan
+        env:
+          GUARD_ALLOW_FILE: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive') && 'dcm/guard_allow.txt' || '' }}
+        run: scripts/demo.sh dcm-plan
+
+      - name: Post the PROD plan on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_TITLE: DCM plan for PROD
+        run: |
+          plan_log="$(find build/logs -name '*_PROD_dcm_plan.log' 2>/dev/null | sort | tail -n 1)"
+          scripts/ci/pr_comment.sh dcm-prod-plan build/plan_summary_PROD.md "$plan_log"
+
+      - name: Keep the plan
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prod-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dcm/out/
+            build/logs/
+            build/plan_summary_PROD.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+  ci-env:
+    name: ci-env
+    needs: static
+    if: github.event.pull_request.head.repo.full_name == github.repository && vars.SNOWFLAKE_ACCOUNT != ''
+    environment: CI
+    runs-on: ubuntu-24.04
+    # One shared CI environment: pull requests take turns, and a running deploy is never cancelled.
+    concurrency:
+      group: dbt-project-example-ci-environment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      ENV: CI
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_CI
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: What this pull request changes
+        id: changes
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD)"
+          printf '%s\n' "$files"
+          if grep -q '^dcm/' <<< "$files"; then echo "dcm=true" >> "$GITHUB_OUTPUT"; else echo "dcm=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: OIDC claims Snowflake will check (no secrets)
+        run: scripts/ci/oidc_claims.sh
+
+      - name: Connection, role, and project check
+        uses: snowflakedb/snowflake-actions/dcm/connection-test@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: CI
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_CI
+
+      - name: Detect day-1 bootstrap (whether MARTS.FCT_TICKET_SALES already exists in CI)
+        id: bootstrap_check
+        run: |
+          count="$(snow sql -x --role DBT_PROJECT_EXAMPLE_DCM_DEPLOYER_CI --warehouse DBT_PROJECT_EXAMPLE_ADMIN_WH \
+            --format json -q "SHOW TABLES LIKE 'FCT_TICKET_SALES' IN SCHEMA DBT_PROJECT_EXAMPLE_CI.MARTS" 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d, list) else 0)' 2>/dev/null || echo 0)"
+          if [[ "$count" == "0" ]]; then
+            echo "day1=true" >> "$GITHUB_OUTPUT"
+            echo "CI MARTS not created yet: running day-1 Phase 1 (initial_deployment=true) before dbt"
+          else
+            echo "day1=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Day-1 Phase 1 DCM plan & deploy (CI, initial_deployment=true)
+        if: steps.bootstrap_check.outputs.day1 == 'true'
+        env:
+          DCM_EXTRA_VARS: "initial_deployment=true"
+          CONFIRM: "yes"
+        run: |
+          scripts/demo.sh dcm-plan
+          scripts/demo.sh dcm-deploy "ci-day1-phase1-${GITHUB_RUN_ID}"
+
+      - name: DCM plan (CI)
+        if: steps.bootstrap_check.outputs.day1 != 'true'
+        uses: snowflakedb/snowflake-actions/dcm/plan@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: CI
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_CI
+          create-if-not-exists: "false"
+          comment-on-pr: "true"
+
+      - name: Plan guard (CI)
+        id: guard
+        if: steps.bootstrap_check.outputs.day1 != 'true'
+        env:
+          GUARD_ALLOW_FILE: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive') && 'dcm/guard_allow.txt' || '' }}
+        run: |
+          args=(dcm/out/plan_result.json --summary-md build/plan_summary_CI.md --title "DCM plan for CI")
+          if [[ -n "$GUARD_ALLOW_FILE" ]]; then args+=(--allow-file "$GUARD_ALLOW_FILE"); fi
+          rc=0
+          python3 scripts/dcm_plan_guard.py "${args[@]}" || rc=$?
+          cat build/plan_summary_CI.md >> "$GITHUB_STEP_SUMMARY"
+          echo "changes=$(jq '.changeset | length' dcm/out/plan_result.json)" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+
+      - name: Refresh the OIDC token
+        if: steps.bootstrap_check.outputs.day1 != 'true' && steps.guard.outputs.changes != '0'
+        run: scripts/ci/oidc_token.sh
+
+      - name: DCM deploy (CI)
+        if: steps.bootstrap_check.outputs.day1 != 'true' && steps.guard.outputs.changes != '0'
+        uses: snowflakedb/snowflake-actions/dcm/deploy@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          target: CI
+          project-path: dcm
+          snowflake-user: SVC_DBT_PROJECT_EXAMPLE_CI
+          allow-drops: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive') }}
+          post-scripts-path: "post_deploy"
+
+      - name: Load the CI fixtures, then test the RAW contract (dcm test)
+        run: |
+          scripts/demo.sh load-fixtures
+          scripts/demo.sh dcm-test
+
+      - name: dbt deploy (CI object, no --force)
+        run: scripts/demo.sh dbt-deploy
+
+      - name: dbt build (Slim CI against PROD state, or a full build)
+        id: dbt
+        env:
+          DBT_FULL_BUILD: ${{ steps.changes.outputs.dcm == 'true' || steps.bootstrap_check.outputs.day1 == 'true' }}
+          DBT_FULL_REFRESH: ${{ contains(github.event.pull_request.labels.*.name, 'dbt-full-refresh') }}
+        run: scripts/demo.sh dbt-ci
+
+      - name: How to recover a failed dbt build
+        if: failure() && steps.dbt.outcome == 'failure'
+        run: |
+          {
+            echo "### dbt build failed in CI"
+            echo "Fix the code and push again. To rerun only what failed in the CI object, from a"
+            echo "CI-role session: \`scripts/demo.sh dbt-recover\` (SYSTEM\$DBT_GET_LAST_FAILED_RUN_TARGET)."
+            echo "If the failure is \`on_schema_change: fail\` on an incremental model, add the \`dbt-full-refresh\` label (see docs/SDLC.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post-dbt DCM plan (catches dbt renames that break SERVE consumers; re-attaches after --full-refresh or day 1)
+        env:
+          DAY1: ${{ steps.bootstrap_check.outputs.day1 }}
+          FULL_REFRESH: ${{ contains(github.event.pull_request.labels.*.name, 'dbt-full-refresh') }}
+          GUARD_ALLOW_FILE: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive') && 'dcm/guard_allow.txt' || '' }}
+          CONFIRM: "yes"
+        run: |
+          scripts/demo.sh dcm-plan
+          changes="$(jq '.changeset | length' dcm/out/plan_result.json)"
+          if [[ "$changes" != "0" && ( "$DAY1" == "true" || "$FULL_REFRESH" == "true" ) ]]; then
+            echo "Post-dbt DCM deploy (${changes} change(s): day1=${DAY1}, full_refresh=${FULL_REFRESH})"
+            scripts/demo.sh dcm-deploy "ci-post-dbt-${GITHUB_RUN_ID}"
+          fi
+
+      - name: Refresh Dynamic Tables (MARTS and SERVE)
+        run: scripts/demo.sh refresh-dts
+
+      - name: Validation SQL (CI)
+        run: scripts/demo.sh validate
+
+      - name: Keep logs and DCM output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-env-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dcm/out/
+            build/logs/
+            build/plan_summary_CI.md
+          if-no-files-found: ignore
+          retention-days: 30

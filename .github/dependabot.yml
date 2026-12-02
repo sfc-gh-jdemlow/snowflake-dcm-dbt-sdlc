@@ -1,0 +1,12 @@
+# Keeps the SHA-pinned actions in .github/workflows current: Dependabot opens a pull request
+# that updates the commit SHA and its version comment, and that pull request runs pr.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: ["dependencies"]

@@ -1,0 +1,3 @@
+# Resolve `# shellcheck source=...` paths relative to the script that sources them
+# (scenarios/*/scenario.sh source ../_lib.sh), so checks pass from any directory.
+source-path=SCRIPTDIR

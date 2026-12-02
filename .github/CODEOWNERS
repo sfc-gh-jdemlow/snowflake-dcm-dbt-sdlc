@@ -1,0 +1,23 @@
+# Who must review what. In this demo every path belongs to the repository maintainer; when you
+# fork this repo, replace @sfc-gh-jdemlow with your own GitHub handle or the team named in
+# each comment. Review requirements are enforced by a branch ruleset on main.
+
+# Everything else: the platform team (e.g. @org/data-platform).
+*                                               @sfc-gh-jdemlow
+
+# Infrastructure and the RAW contract (DCM): platform team (e.g. @org/data-platform).
+/dcm/                                           @sfc-gh-jdemlow
+
+# Governance and access: data governance must also approve (e.g. @org/data-governance).
+/dcm/sources/definitions/03_governance.sql      @sfc-gh-jdemlow
+/dcm/sources/definitions/04_access.sql          @sfc-gh-jdemlow
+# Reviewed exceptions to the plan guard (destructive changes): governance (e.g. @org/data-governance).
+/dcm/guard_allow.txt                            @sfc-gh-jdemlow
+
+# Transformations (dbt): analytics engineering (e.g. @org/analytics-engineering).
+/dbt/                                           @sfc-gh-jdemlow
+
+# The pipeline itself and the account bootstrap: platform and security (e.g. @org/data-platform @org/security).
+/.github/                                       @sfc-gh-jdemlow
+/setup/                                         @sfc-gh-jdemlow
+/scripts/                                       @sfc-gh-jdemlow

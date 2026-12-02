@@ -1,0 +1,88 @@
+{
+ "status": "SUCCESSFUL",
+ "phase": "PLAN",
+ "metadata": {
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "query_id": "00000000-0000-0000-0000-000000000003",
+  "project_name": "DBT_PROJECT_EXAMPLE_ADMIN.DCM.DBT_PROJECT_EXAMPLE_DEV",
+  "user": "DEMO_OPERATOR",
+  "role_name": "DBT_PROJECT_EXAMPLE_DCM_DEPLOYER",
+  "command": "PLAN"
+ },
+ "templating": {
+  "applied_configuration": {
+   "template_variables": {
+    "wh_size": "XSMALL",
+    "demo_users": "DEMO_OPERATOR",
+    "env": "DEV",
+    "retention_days": 1,
+    "prefix": "DBT_PROJECT_EXAMPLE",
+    "wh_auto_suspend": 60
+   },
+   "configuration_name": "DEV"
+  }
+ },
+ "changeset": [
+  {
+   "type": "ALTER",
+   "object_id": {
+    "domain": "TABLE",
+    "name": "\"CUSTOMERS\"",
+    "fqn": "\"DBT_PROJECT_EXAMPLE_DEV\".\"RAW\".\"CUSTOMERS\"",
+    "database": "\"DBT_PROJECT_EXAMPLE_DEV\"",
+    "schema": "\"RAW\""
+   },
+   "changes": [
+    {
+     "kind": "collection",
+     "collection_name": "columns",
+     "id_label": "name",
+     "changes": [
+      {
+       "kind": "removed",
+       "item_id": "CUSTOMER_SEGMENT",
+       "changes": [
+        {
+         "kind": "unset",
+         "attribute_name": "comment",
+         "prev_value": "Guest persona (7 values); dbt groups revenue by it"
+        },
+        {
+         "kind": "unset",
+         "attribute_name": "datatype",
+         "prev_value": "VARCHAR(30)"
+        },
+        {
+         "kind": "unset",
+         "attribute_name": "nullable",
+         "prev_value": false
+        }
+       ]
+      },
+      {
+       "kind": "added",
+       "item_id": "SEGMENT",
+       "changes": [
+        {
+         "kind": "set",
+         "attribute_name": "comment",
+         "value": "F1b: CUSTOMER_SEGMENT renamed by moving it to the end (drop + add)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "datatype",
+         "value": "VARCHAR(30)"
+        },
+        {
+         "kind": "set",
+         "attribute_name": "nullable",
+         "value": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

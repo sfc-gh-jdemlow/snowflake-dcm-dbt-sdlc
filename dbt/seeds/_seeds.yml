@@ -1,0 +1,35 @@
+version: 2
+
+seeds:
+  - name: ticket_types
+    description: >
+      Synthetic ski resort ticket catalog (23 ticket types with list prices). Managed as a dbt
+      seed rather than a DCM table because it is small reference data that evolves with the
+      transformation logic.
+    config:
+      meta:
+        owner: dbt
+    columns:
+      - name: ticket_type_id
+        description: Ticket type key, joins RAW.TICKET_SALES.TICKET_TYPE_ID.
+        data_tests:
+          - not_null
+          - unique
+      - name: ticket_name
+        description: Display name of the ticket.
+      - name: ticket_category
+        description: day_pass, half_day, multi_day, season_pass, or summer_activity.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["day_pass", "half_day", "multi_day", "season_pass", "summer_activity"]
+      - name: duration_days
+        description: Days of access the ticket grants.
+      - name: access_level
+        description: Full or Limited lift access.
+      - name: price
+        description: List price in USD.
+        data_tests:
+          - not_null
+      - name: blackout_dates
+        description: Restrictions, if any.

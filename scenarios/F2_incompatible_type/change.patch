@@ -1,0 +1,11 @@
+--- a/dcm/sources/definitions/02_landing.sql
++++ b/dcm/sources/definitions/02_landing.sql
+@@ -49,7 +49,7 @@
+     VISIT_DATE DATE COMMENT 'First planned ski day',
+     QUANTITY NUMBER(4,0) NOT NULL COMMENT 'Tickets in the sale',
+     UNIT_PRICE NUMBER(10,2) NOT NULL COMMENT 'Price per ticket in USD',
+-    PURCHASE_AMOUNT NUMBER(12,2) NOT NULL COMMENT 'QUANTITY x UNIT_PRICE in USD',
++    PURCHASE_AMOUNT VARCHAR(20) NOT NULL COMMENT 'QUANTITY x UNIT_PRICE in USD; F2 changed it to text',
+     SALES_CHANNEL VARCHAR(20) COMMENT 'online, ticket_window, or partner',
+     _SOURCE_FILE VARCHAR(300) COMMENT 'Stage file the row came from (COPY INTO metadata)',
+     _LOADED_AT TIMESTAMP_LTZ COMMENT 'When COPY INTO scanned the file (drives dbt incremental + freshness)',

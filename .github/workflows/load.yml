@@ -1,0 +1,90 @@
+# Manual stand-in for ingestion: load one fixture batch into PROD RAW, check the RAW
+# contract's expectations, then build. Loading belongs to neither DCM nor dbt; in a real
+# platform this is Snowpipe, Openflow, or an ELT tool. A red `dcm test` stops the build, so
+# a bad batch never reaches the marts. Runs in the `PROD` GitHub Environment (reviewer-gated),
+# as the PROD service user, and never overlaps a PROD deploy (same concurrency group).
+name: Load a batch (PROD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Fixture batch to load into PROD RAW (batch_1 is load-only; follow with batch_2 before building)
+        type: choice
+        options: [batch_2, batch_1]
+        required: true
+      build:
+        description: Run dbt build after dcm test passes (skipped when batch is batch_1, which predates LOYALTY_TIER)
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: dbt-project-example-prod
+  cancel-in-progress: false
+
+env:
+  DEMO_CONFIG: config/ci.env
+  SNOWFLAKE_CLI_VERSION: "3.34.0"
+
+jobs:
+  load:
+    name: load
+    if: github.ref == 'refs/heads/main' && vars.SNOWFLAKE_ACCOUNT != ''
+    environment: PROD
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENV: PROD
+      SNOWFLAKE_USER: SVC_DBT_PROJECT_EXAMPLE_PROD
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      EXPECTED_ACCOUNT_LOCATOR: ${{ vars.EXPECTED_ACCOUNT_LOCATOR }}
+      DBT_WRITEBACK: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inject Snowflake account identifier into manifest
+        run: bash scripts/ci/set_account.sh
+
+      - name: Install the Snowflake CLI and configure OIDC
+        uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123 # v3.5.3
+        with:
+          cli-version: ${{ env.SNOWFLAKE_CLI_VERSION }}
+          use-oidc: true
+
+      - name: Load the batch as LOADER
+        env:
+          BATCH: ${{ inputs.batch }}
+        run: scripts/demo.sh load "$BATCH"
+
+      - name: Test the RAW contract (dcm test)
+        run: scripts/demo.sh dcm-test
+
+      - name: Note why dbt build is skipped for batch_1
+        if: inputs.build && inputs.batch == 'batch_1'
+        run: |
+          echo "- \`batch_1\` loaded without running \`dbt build\`: \`batch_1/customers.csv\` predates \`LOYALTY_TIER\`. Load \`batch_2\` next to build." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: dbt build (PROD)
+        if: inputs.build && inputs.batch != 'batch_1'
+        run: scripts/demo.sh dbt build
+
+      - name: Validation SQL (PROD)
+        if: inputs.build && inputs.batch != 'batch_1'
+        run: scripts/demo.sh validate
+
+      - name: Keep logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: load-${{ inputs.batch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dcm/out/
+            build/logs/
+          if-no-files-found: ignore
+          retention-days: 30

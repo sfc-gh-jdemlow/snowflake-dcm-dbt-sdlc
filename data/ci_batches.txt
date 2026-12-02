@@ -1,0 +1,6 @@
+# Fixture batches the pull request pipeline loads into CI, in order (scripts/demo.sh
+# load-fixtures). CUSTOMERS is a snapshot replaced by each batch; TICKET_SALES is append-only
+# and COPY skips files it already loaded, so re-running the list is safe. A batch column the
+# RAW contract does not have yet (batch_2's LOYALTY_TIER before the expand PR) is not loaded.
+batch_1
+batch_2

@@ -1,0 +1,9 @@
+diff -ruN a/dbt/models/staging/stg_customers.sql b/dbt/models/staging/stg_customers.sql
+--- a/dbt/models/staging/stg_customers.sql
++++ b/dbt/models/staging/stg_customers.sql
+@@ -16,4 +16,5 @@
+     lower(split_part(email, '@', -1)) as email_domain,
+     loyalty_tier,
++    preferred_channel,
+     _source_file,
+     _loaded_at

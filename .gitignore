@@ -1,0 +1,23 @@
+# Local configuration (copy config/demo.env.example to config/demo.env); config/ci.env is committed
+config/demo.env
+.env
+*.env.local
+
+# DCM plan / deploy output written by `snow dcm ... --save-output`
+dcm/out/
+out/
+
+# Run-time artifacts: logs, downloaded dbt docs and archives, markers, scratch
+build/
+
+# dbt local folders (dbt runs inside Snowflake; these only appear with local dbt)
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Python / OS / editor noise
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.snowflake/

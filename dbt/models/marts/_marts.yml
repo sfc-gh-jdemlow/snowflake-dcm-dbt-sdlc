@@ -1,0 +1,143 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      One row per guest with descriptive attributes and no personal data. Incremental merge
+      preserves table identity across runs so DCM tags and downstream SERVE consumers stay
+      attached. Readable by ANALYST through DCM's inherited grants on MARTS.
+    config:
+      meta:
+        owner: dbt
+        grain: one row per customer_id
+    columns:
+      - name: customer_id
+        description: '{{ doc("customer_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_segment
+        description: '{{ doc("customer_segment") }}'
+        data_tests:
+          - not_null
+      - name: home_state
+        description: Two-letter US state of residence.
+      - name: signup_date
+        description: Date the guest profile was created.
+      - name: email_domain
+        description: '{{ doc("email_domain") }}'
+      - name: loyalty_tier
+        description: '{{ doc("loyalty_tier") }}'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BRONZE", "SILVER", "GOLD", "PLATINUM"]
+      - name: _loaded_at
+        description: '{{ doc("loaded_at") }}'
+
+  - name: agg_daily_ticket_sales
+    description: >
+      Daily ticket volume and revenue by guest segment and home state, materialized as a
+      dbt-managed Dynamic Table (target_lag='DOWNSTREAM', refresh_mode='AUTO'). Refreshed
+      by the DCM orchestration DAG and governed downstream by CUSTOMER_REGION_FILTER.
+    config:
+      meta:
+        owner: dbt
+        grain: one row per purchase_date, customer_segment, home_state
+    columns:
+      - name: purchase_date
+        description: Date the tickets were bought.
+        data_tests:
+          - not_null
+      - name: customer_segment
+        description: '{{ doc("customer_segment") }}'
+        data_tests:
+          - not_null
+      - name: home_state
+        description: Two-letter US state of residence (filtered for STEWARD by CUSTOMER_REGION_FILTER).
+        data_tests:
+          - not_null
+      - name: sales_count
+        description: Number of ticket sale transactions.
+      - name: tickets_sold
+        description: Total ticket quantity sold.
+      - name: revenue
+        description: Total purchase revenue in USD.
+        data_tests:
+          - not_null
+      - name: total_discounts
+        description: Total discounts applied in USD.
+
+  - name: fct_ticket_sales
+    description: >
+      One row per ticket sale, enriched with the ticket catalog. Incremental merge on sale_id,
+      filtered on the COPY INTO load time; fails on upstream schema drift (F5).
+    config:
+      meta:
+        owner: dbt
+        grain: one row per sale_id
+    columns:
+      - name: sale_id
+        description: '{{ doc("sale_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: '{{ doc("customer_id") }}'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: ticket_type_id
+        description: Ticket type key.
+      - name: ticket_name
+        description: Ticket display name from the seed.
+      - name: ticket_category
+        description: Ticket category from the seed; NULL would mean an unknown ticket type.
+        data_tests:
+          - not_null
+      - name: purchase_date
+        description: Date the ticket was bought.
+      - name: purchase_month
+        description: First day of the purchase month.
+      - name: visit_date
+        description: First planned ski day.
+      - name: quantity
+        description: Tickets in the sale.
+      - name: unit_price
+        description: Price per ticket in USD.
+      - name: purchase_amount
+        description: '{{ doc("purchase_amount") }}'
+        data_tests:
+          - not_null
+      - name: discount_amount
+        description: Discount applied to the sale in USD (nullable).
+      - name: sales_channel
+        description: online, ticket_window, or partner.
+      - name: _loaded_at
+        description: '{{ doc("loaded_at") }}'
+
+unit_tests:
+  - name: fct_ticket_sales_enriches_sales_from_the_seed
+    description: >
+      Every sale picks up its ticket category from the seed and is bucketed into its purchase
+      month; an unknown ticket type keeps a NULL category (caught by the not_null test).
+    model: fct_ticket_sales
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_ticket_sales')
+        rows:
+          - {sale_id: S1, customer_id: C1, ticket_type_id: TKT001, purchase_date: "2026-01-15", quantity: 2, unit_price: 129, purchase_amount: 258}
+          - {sale_id: S2, customer_id: C2, ticket_type_id: TKT999, purchase_date: "2026-02-03", quantity: 1, unit_price: 10, purchase_amount: 10}
+      - input: ref('ticket_types')
+        rows:
+          - {ticket_type_id: TKT001, ticket_name: Adult Day Pass, ticket_category: day_pass}
+    expect:
+      rows:
+        - {sale_id: S1, ticket_category: day_pass, purchase_month: "2026-01-01", purchase_amount: 258}
+        - {sale_id: S2, ticket_category: null, purchase_month: "2026-02-01", purchase_amount: 10}
