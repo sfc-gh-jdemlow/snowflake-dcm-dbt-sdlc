@@ -49,7 +49,7 @@ DEFINE ROW ACCESS POLICY {{db}}.GOVERNANCE.CUSTOMER_REGION_FILTER
           OR IS_ROLE_IN_SESSION('{{deployer}}')
           OR CURRENT_ROLE() = 'ACCOUNTADMIN' THEN TRUE
         WHEN IS_ROLE_IN_SESSION('{{prefix}}_STEWARD_{{env}}')
-          AND HOME_STATE IN ('CO', 'UT') THEN TRUE
+          AND HOME_STATE IN ('CO', 'UT', 'CA', 'WA') THEN TRUE
         ELSE FALSE
     END
     COMMENT = 'DCM: pipeline, PII_READER, and ANALYST see all rows; STEWARD sees Mountain West (CO, UT)';
