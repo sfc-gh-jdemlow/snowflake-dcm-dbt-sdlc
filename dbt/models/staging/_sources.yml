@@ -50,8 +50,6 @@ sources:
                              "expert_skier", "group_corporate", "beginner"]
           - name: _loaded_at
             description: '{{ doc("loaded_at") }}'
-          - name: discount_amount
-            description: Discount applied to the sale in USD (nullable; added via expand -> adopt).
           - name: loyalty_tier
             description: '{{ doc("loyalty_tier") }}'
             data_tests:
@@ -95,3 +93,5 @@ sources:
                     values: ["online", "ticket_window", "partner"]
           - name: _loaded_at
             description: '{{ doc("loaded_at") }}'
+          - name: discount_amount
+            description: Discount applied to the sale in USD (nullable; added via expand -> adopt).
