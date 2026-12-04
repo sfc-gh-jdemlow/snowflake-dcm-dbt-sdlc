@@ -30,12 +30,12 @@ DEFINE TABLE {{db}}.RAW.CUSTOMERS (
     LAST_NAME VARCHAR(50) COMMENT 'PII (NAME); masked unless the session holds PII_READER',
     EMAIL VARCHAR(120) COMMENT 'PII (EMAIL); masked to *****@<domain> unless PII_READER',
     PHONE VARCHAR(20) COMMENT 'PII (PHONE); masked unless the session holds PII_READER',
-    CUSTOMER_SEGMENT VARCHAR(30) NOT NULL COMMENT 'Guest persona (7 values); dbt groups revenue by it',
     HOME_STATE VARCHAR(2) COMMENT 'Two-letter US state of residence',
     SIGNUP_DATE DATE COMMENT 'Date the guest profile was created',
     _SOURCE_FILE VARCHAR(300) COMMENT 'Stage file the row came from (COPY INTO metadata)',
     _LOADED_AT TIMESTAMP_LTZ COMMENT 'When COPY INTO scanned the file (drives dbt source freshness)',
-    LOYALTY_TIER VARCHAR(20) COMMENT 'Guest loyalty tier: BRONZE, SILVER, GOLD, PLATINUM (Step 3: added at the end, nullable)'
+    LOYALTY_TIER VARCHAR(20) COMMENT 'Guest loyalty tier: BRONZE, SILVER, GOLD, PLATINUM (Step 3: added at the end, nullable)',
+    SEGMENT VARCHAR(30) COMMENT 'F1b: CUSTOMER_SEGMENT renamed by moving it to the end (drop + add)'
 )
 DATA_RETENTION_TIME_IN_DAYS = {{retention_days}}
 CHANGE_TRACKING = TRUE
