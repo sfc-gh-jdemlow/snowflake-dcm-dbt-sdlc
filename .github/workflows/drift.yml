@@ -85,9 +85,11 @@ jobs:
           else
             clean="false"
           fi
-          echo "status=${status}" >> "$GITHUB_OUTPUT"
-          echo "changes=${changes}" >> "$GITHUB_OUTPUT"
-          echo "clean=${clean}" >> "$GITHUB_OUTPUT"
+          {
+            echo "status=${status}"
+            echo "changes=${changes}"
+            echo "clean=${clean}"
+          } >> "$GITHUB_OUTPUT"
           echo "PROD plan of main: status=${status}, changes=${changes}, plan_step=${{ steps.plan.outcome }}, clean=${clean}"
 
       - name: PROD deployment history (who deployed what, and when)
