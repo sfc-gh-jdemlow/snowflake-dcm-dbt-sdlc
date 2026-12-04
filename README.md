@@ -1,6 +1,8 @@
 # DCM Projects + dbt Projects on Snowflake: a working SDLC
 
-> **Community reference demo — not officially supported by Snowflake.** All data in `data/` is synthetic (RFC 2606 domains, fictional `555-01xx` phone numbers). Running this demo incurs Snowflake compute and storage credits, enables a daily scheduled `RUN_DBT_BUILD` task in `PROD`, and runs a nightly `drift.yml` workflow once repository variables are configured. Tear down with `CONFIRM=yes scripts/demo.sh teardown` when finished.
+> **Legal Notice — Demonstration Only (Not a Snowflake Product):** This repository is a demonstration and reference architecture only. It is **not** an official Snowflake product or service, is **not** officially developed, maintained, or supported by Snowflake Inc., and is **not** covered by Snowflake Support or any Snowflake service-level agreement (SLA). It is provided **"AS IS"** without warranty of any kind, express or implied (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Several Snowflake features demonstrated here are in Preview and may change without notice — use at your own risk.
+>
+> All data in `data/` is synthetic (RFC 2606 domains, fictional `555-01xx` phone numbers). Running this demo incurs Snowflake compute and storage credits, enables a daily scheduled 5-task DAG (`CHECK_SOURCE_FRESHNESS`) in `PROD`, and runs a nightly `drift.yml` workflow once repository variables are configured. Tear down with `CONFIRM=yes scripts/demo.sh teardown` when finished.
 
 A ski-resort ticketing pipeline showing how two Snowflake-native tools share one software lifecycle:
 
@@ -114,3 +116,7 @@ Before running locally or enabling CI in a fork:
 | `docs/` | [SDLC](docs/SDLC.md), [responsibility matrix](docs/RESPONSIBILITY_MATRIX.md), [failure scenarios](docs/FAILURE_SCENARIOS.md), [runtime matrix](docs/RUNTIME_MATRIX.md), [results](docs/RESULTS.md) |
 
 Teardown runs `CONFIRM=yes scripts/demo.sh teardown`, which unsets tag-based masking, runs a recorded break-glass grant, purges and drops all three DCM projects, and removes bootstrap objects.
+
+## Legal Notice
+
+This repository is provided solely as a demonstration and educational reference example. It is **not** a product or service developed, offered, or maintained by Snowflake Inc., and it is **not** supported by Snowflake Support or subject to any Snowflake customer agreement or SLA. All code, SQL, workflows, and documentation are licensed under the [Apache License 2.0](LICENSE) and provided **"AS IS"**, without warranty or condition of any kind, either express or implied. See [NOTICE](NOTICE) for full details.

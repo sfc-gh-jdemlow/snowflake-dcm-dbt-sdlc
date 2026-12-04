@@ -12,9 +12,11 @@ on:
 
 permissions: {}
 
+# Separate read-only concurrency group so a waiting PROD deployment approval never
+# blocks or cancels unattended nightly drift checks.
 concurrency:
-  group: dbt-project-example-prod
-  cancel-in-progress: false
+  group: dbt-project-example-prod-drift
+  cancel-in-progress: true
 
 env:
   DEMO_CONFIG: config/ci.env

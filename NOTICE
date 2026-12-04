@@ -1,0 +1,22 @@
+snowflake-dcm-dbt-sdlc
+Copyright 2026 Jeremy Demlow
+
+LEGAL NOTICE AND DISCLAIMER
+
+This repository is a demonstration and reference sample only.
+
+1. Not a Snowflake Product: This project is NOT an official product, feature, or
+   service developed, offered, or maintained by Snowflake Inc.
+2. No Support or SLA: This project is NOT officially supported by Snowflake Inc.
+   Snowflake Support does not provide assistance, troubleshooting, maintenance,
+   or service-level agreements (SLAs) for this repository.
+3. No Warranty: Licensed under the Apache License, Version 2.0 (see LICENSE).
+   Unless required by applicable law or agreed to in writing, this software and
+   all accompanying SQL, workflows, scripts, and documentation are distributed
+   on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+   express or implied, including without limitation any warranties of title,
+   non-infringement, merchantability, or fitness for a particular purpose.
+4. Preview Features and Costs: This demo exercises Snowflake Preview features
+   that may change or break without notice, and running it consumes Snowflake
+   compute and storage credits in your own account. Use entirely at your own
+   risk and review all SQL and privileges before deploying to any account.

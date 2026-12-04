@@ -1,5 +1,7 @@
 # Security Policy
 
+> **Disclaimer:** This repository is a demonstration and reference example only — it is **not** an official Snowflake product or service and is **not** supported by Snowflake Inc. (see [NOTICE](NOTICE) and [LICENSE](LICENSE)).
+
 ## Trust model
 
 This repository demonstrates a zero-stored-secrets CI/CD architecture for Snowflake DCM Projects and dbt Projects on Snowflake:
