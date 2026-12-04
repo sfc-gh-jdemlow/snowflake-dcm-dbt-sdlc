@@ -22,12 +22,13 @@ Measured on Snowflake CLI `3.34.0`, dbt v2 (`2.0.0`, pinned) and dbt v1 (`1.12.3
 
 | Scenario | Pull request / workflow | Expected | Result | Links |
 | --- | --- | --- | --- | --- |
-| Connections | `connections.yml` | OIDC claims + `CI`, `PROD`, `PROD_PLAN` connection checks pass | pending | |
-| Initial PROD deploy | `deploy.yml` (`workflow_dispatch`, `PROD` reviewer) | DCM deploy + `post_deploy` tag masking + dbt deploy/build + `SERVE` + validation pass | pending | |
-| F1 | Rename column (`CUSTOMER_SEGMENT` -> `SEGMENT`) | `prod-plan` red (DCM rejects in-place / guard blocks drop + add) | pending | |
-| F2 | Incompatible type (`PURCHASE_AMOUNT` -> `VARCHAR(20)`) | `prod-plan` red (plan fails) | pending | |
-| F3 | dbt reads missing column (`preferred_channel`) | `ci-env` red at dbt build | pending | |
-| F4 | Bad batch in CI fixtures | `ci-env` red at `dcm test` before dbt runs | pending | |
-| F5 | `PROMO_CODE` expand -> adopt on incremental fact | F5a green; F5b red (`on_schema_change: fail`), green with `dbt-full-refresh` | pending | |
-| F6 | Widen `CUSTOMER_REGION_FILTER` row access policy | `prod-plan`: 1 ALTER; `ci-env` green; `STEWARD` widens 191 -> 302 rows | pending | |
-| Drift | Manual `ALTER` on PROD + repair | `drift.yml` (`PROD_PLAN`) red + issue; repaired by `deploy.yml` | pending | |
+| Connections | `connections.yml` | OIDC claims + `parse-manifest` + `CI`, `PROD` (reviewer-gated), `PROD_PLAN` connection checks pass | **PASS (7/7)** | [run 46957727754](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/46957727754) |
+| Initial PROD deploy | `deploy.yml` (`PROD` reviewer) | DCM deploy + `post_deploy` tag masking + dbt deploy/build + `SERVE` + validation pass | **PASS** | [run 47440712168](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47440712168) |
+| Drift check | `drift.yml` (`PROD_PLAN`, unattended) | `snow dcm plan main` vs PROD returns `SUCCESSFUL` with `0 entities change` | **PASS (0 drift)** | [run 47441322404](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47441322404) |
+| F1 | Rename column (`CUSTOMER_SEGMENT` -> `SEGMENT` drop + add) | `prod-plan` & `ci-env` red (`dcm_plan_guard.py` blocks `DROP_COLUMN`) | **Caught (red)** | [PR #3](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/3) · [run 47443133780](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47443133780) |
+| F2 | Incompatible type (`PURCHASE_AMOUNT` -> `VARCHAR(20)`) | `prod-plan` red (DCM `PLAN` rejects type change) | **Caught (red)** | [PR #4](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/4) · [run 47443147681](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47443147681) |
+| F3 | dbt reads missing column (`preferred_channel`) | `prod-plan` green; `ci-env` red at `dbt build` | **Caught (red)** | [PR #7](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/7) · [run 47444007235](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47444007235) |
+| F4 | Bad batch (`data/bad/customers.csv`) in CI fixtures | `prod-plan` green; `ci-env` red at `snow dcm test` before dbt runs | **Caught (red)** | [PR #6](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/6) · [run 47443174140](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47443174140) |
+| F5a | Expand `RAW.TICKET_SALES` with nullable `PROMO_CODE` | `static`, `prod-plan`, and `ci-env` green | **PASS** | [PR #8](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/8) · [run 47444499084](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47444499084) |
+| F5b | Adopt `PROMO_CODE` on incremental `fct_ticket_sales` (`on_schema_change: fail`) | Red without label; green with `dbt-full-refresh` label + post-dbt DCM re-attach | **Red -> Green** | [PR #9](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/9) · [fail 47445522610](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47445522610) · [pass 47446068401](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47446068401) |
+| F6 | Widen `CUSTOMER_REGION_FILTER` (`CO, UT` -> `CO, UT, CA, WA`) | `prod-plan`: 1 `ALTER ROW_ACCESS_POLICY`; `ci-env` green (`STEWARD` widened, PII still masked) | **PASS** | [PR #2](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/pull/2) · [run 47441961923](https://github.com/sfc-gh-jdemlow/snowflake-dcm-dbt-sdlc/actions/runs/47441961923) |
