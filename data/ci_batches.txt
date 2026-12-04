@@ -4,3 +4,4 @@
 # RAW contract does not have yet (batch_2's LOYALTY_TIER before the expand PR) is not loaded.
 batch_1
 batch_2
+bad
