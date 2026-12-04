@@ -15,6 +15,7 @@ select
     signup_date,
     lower(split_part(email, '@', -1)) as email_domain,
     loyalty_tier,
+    preferred_channel,
     _source_file,
     _loaded_at
 from source
