@@ -38,6 +38,7 @@ select
     sales.unit_price,
     sales.purchase_amount,
     sales.discount_amount,
+    sales.promo_code,
     sales.sales_channel,
     sales._loaded_at
 from sales

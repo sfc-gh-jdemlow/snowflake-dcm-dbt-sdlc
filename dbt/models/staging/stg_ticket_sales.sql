@@ -10,6 +10,7 @@ select
     unit_price,
     purchase_amount,
     discount_amount,
+    promo_code,
     sales_channel,
     _source_file,
     _loaded_at
