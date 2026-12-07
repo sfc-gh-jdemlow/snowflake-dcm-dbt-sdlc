@@ -10,9 +10,13 @@ A ski-resort ticketing pipeline showing how two Snowflake-native tools share one
 - **dbt Projects on Snowflake** owns the transformations: staging views, identity-preserving incremental merge marts (`dim_customers`, `fct_ticket_sales`), a dbt-managed Dynamic Table (`agg_daily_ticket_sales`), contracted reporting tables (`+transient: false`, `+copy_grants`, `+copy_tags`), unit tests, and data tests. Pinned to dbt v2 (`2.0.0`) and cross-checked on dbt v1 (`1.12.3`).
 - **Loading belongs to neither tool.** `COPY INTO` (`sql/load/load_batch.sql`) stands in for Snowpipe, Openflow, or an ELT tool.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full ASCII data, orchestration DAG, CI/CD promotion, and day-1 bootstrap diagrams.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for all 5 architecture visuals (platform, animated SDLC & role-governance GIFs, 5-task DAG, F1–F6 gate map) plus Mermaid diagrams.
+
+![DCM Projects + dbt Projects on Snowflake End-to-End Architecture](docs/assets/01_architecture.png)
 
 Every change reaches production through a pull request, a dry-run `PLAN` of PROD that cannot deploy, an integration run in CI, code-owner review, and a reviewer-gated `PROD` GitHub Environment deploy executed by a dedicated OIDC service user. No human holds the PROD deployer role, and no credentials are stored in GitHub Secrets.
+
+![Zero-Secret SDLC and CI/CD Promotion Flow](docs/assets/02_sdlc_flow.gif)
 
 ```
  developer (laptop or Workspaces)        GitHub                                       Snowflake
