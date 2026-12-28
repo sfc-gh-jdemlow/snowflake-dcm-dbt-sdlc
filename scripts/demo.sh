@@ -297,7 +297,7 @@ Run order (see README.md and docs/SDLC.md):
   dbt ARGS...               snow dbt execute on dbt $DBT_VERSION_PRIMARY, e.g. 'build'
   dbt-ci                    Slim CI: build what changed (state:modified, except relation) against PROD state, else a full build
   dbt-compat ARGS...        same object, one run on dbt $DBT_VERSION_COMPAT, WRITEBACK=FALSE
-  dbt-recover               rerun failed/errored/skipped nodes via SYSTEM$DBT_GET_LAST_FAILED_RUN_TARGET
+  dbt-recover               rerun failed/errored/skipped nodes via SYSTEM\$DBT_GET_LAST_FAILED_RUN_TARGET
   refresh-dts               refresh MARTS.AGG_DAILY_TICKET_SALES and SERVE.DAILY_REVENUE Dynamic Tables
   dbt-docs                  static HTML via dbt $DBT_VERSION_COMPAT into build/docs/ (+ Snowsight page)
   dbt-log [N]               show the Nth-latest dbt execution row and scan its log

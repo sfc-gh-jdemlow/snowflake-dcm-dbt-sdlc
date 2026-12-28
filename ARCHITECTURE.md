@@ -77,7 +77,30 @@ flowchart LR
 
 ![Failure Scenarios Gate Map F1-F6](docs/assets/05_guardrails_map.png)
 
-## 6. Day-1 Bootstrap of a Brand-New Environment
+## 6. 3-Layer Composable Semantic Views, Perspectives & LOD (`08_semantic_views.sql`)
+
+![3-Layer Composable Semantic Views, Perspectives and LOD Metrics](docs/assets/06_composable_semantic_views.png)
+
+```mermaid
+flowchart TB
+  BASE["Layer 1: SERVE.SV_GUEST_ENTITIES (Shared CUSTOMERS + GUEST_COUNT)"]
+  DOM["Layer 2: SERVE.TICKET_SALES_ANALYTICS (IMPORTS Base + SALES + Ratio/Window + FIXED/INCLUDE/EXCLUDE LOD)"]
+  EXEC["Layer 3a: SERVE.SV_EXEC_REVENUE_PERSPECTIVE (Diamond Selective IMPORTS + VQR INCLUDE)"]
+  OPS["Layer 3b: SERVE.SV_REGIONAL_OPS_PERSPECTIVE (Diamond Selective IMPORTS + VQR IGNORE)"]
+  BASE --> DOM
+  BASE --> EXEC
+  DOM --> EXEC
+  BASE --> OPS
+  DOM --> OPS
+```
+
+## 7. Retiring dbt MetricFlow -> Native Snowflake Semantic Views
+
+See [docs/MIGRATING_FROM_METRICFLOW.md](docs/MIGRATING_FROM_METRICFLOW.md) and [`examples/metricflow_legacy/ski_resort_metricflow.yml`](examples/metricflow_legacy/ski_resort_metricflow.yml).
+
+![Retiring dbt MetricFlow to Native Snowflake Semantic Views](docs/assets/07_metricflow_to_sv_migration.png)
+
+## 8. Day-1 Bootstrap of a Brand-New Environment
 
 Every brand-new environment auto-detects missing `MARTS.AGG_DAILY_TICKET_SALES` on day one and executes 3 phases once, then 1 step on every deploy afterward:
 

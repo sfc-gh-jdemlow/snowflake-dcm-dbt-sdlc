@@ -40,10 +40,10 @@ SELECT 'dcm_inherited_grants_cover_serve' AS CHECK_NAME,
        LISTAGG("privilege" || ' INHERITED ON ' || "granted_on" || ' -> ' || "grantee_name", '; ') AS DETAIL
 FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));
 
-SHOW SEMANTIC VIEWS LIKE 'TICKET_SALES_ANALYTICS' IN SCHEMA <% db %>.SERVE;
-SELECT 'dcm_owns_serve_semantic_view' AS CHECK_NAME,
-       IFF(COUNT_IF("name" = 'TICKET_SALES_ANALYTICS' AND "owner" = '<% deployer_role %>') = 1, 'PASS', 'FAIL') AS STATUS,
-       COALESCE(LISTAGG("name" || ' owner=' || "owner", '; '), 'missing') AS DETAIL
+SHOW SEMANTIC VIEWS IN SCHEMA <% db %>.SERVE;
+SELECT 'dcm_owns_serve_semantic_views' AS CHECK_NAME,
+       IFF(COUNT_IF("name" IN ('SV_GUEST_ENTITIES', 'TICKET_SALES_ANALYTICS', 'SV_EXEC_REVENUE_PERSPECTIVE', 'SV_REGIONAL_OPS_PERSPECTIVE') AND "owner" = '<% deployer_role %>') = 4, 'PASS', 'FAIL') AS STATUS,
+       COALESCE(LISTAGG("name" || ' owner=' || "owner", '; ') WITHIN GROUP (ORDER BY "name"), 'missing') AS DETAIL
 FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));
 
 SHOW STREAMLITS LIKE 'REVENUE_APP' IN SCHEMA <% db %>.SERVE;

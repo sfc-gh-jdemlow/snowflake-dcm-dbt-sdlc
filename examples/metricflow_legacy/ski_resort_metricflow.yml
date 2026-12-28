@@ -1,0 +1,153 @@
+# LEGACY REFERENCE ONLY — NOT LOADED BY dbt BUILD
+#
+# This file illustrates how the ski-resort semantic layer used to be modeled in
+# dbt MetricFlow (dbt Semantic Layer) before retiring MetricFlow in favor of
+# native Snowflake Semantic Views in `dcm/sources/definitions/08_semantic_views.sql`.
+#
+# Compare each construct here side by side with `docs/MIGRATING_FROM_METRICFLOW.md`.
+
+version: 2
+
+# MetricFlow requires a dedicated time-spine model just to parse semantic models,
+# even when your mart already has clean DATE columns. Native Snowflake Semantic
+# Views do not require a separate time-spine table.
+# models:
+#   - name: metricflow_time_spine
+#     time_spine:
+#       standard_granularity_column: date_day
+
+semantic_models:
+  - name: guests
+    description: "Canonical non-PII ski resort guest dimension (one row per guest)"
+    model: ref('dim_customers')
+    entities:
+      - name: customer
+        type: primary
+        expr: customer_id
+    dimensions:
+      - name: customer_segment
+        type: categorical
+      - name: home_state
+        type: categorical
+      - name: loyalty_tier
+        type: categorical
+      - name: email_domain
+        type: categorical
+      - name: signup_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: guest_count_measure
+        agg: count
+        expr: customer_id
+
+  - name: ticket_sales
+    description: "One row per ski resort ticket sale transaction"
+    model: ref('fct_ticket_sales')
+    defaults:
+      agg_time_dimension: purchase_date
+    entities:
+      - name: sale
+        type: primary
+        expr: sale_id
+      - name: customer
+        type: foreign
+        expr: customer_id
+    dimensions:
+      - name: purchase_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: purchase_month
+        type: time
+        type_params:
+          time_granularity: month
+      - name: ticket_category
+        type: categorical
+      - name: sales_channel
+        type: categorical
+    measures:
+      - name: gross_revenue_measure
+        agg: sum
+        expr: purchase_amount
+      - name: discount_amount_measure
+        agg: sum
+        expr: coalesce(discount_amount, 0)
+      - name: tickets_sold_measure
+        agg: sum
+        expr: quantity
+      - name: sale_count_measure
+        agg: count
+        expr: sale_id
+
+metrics:
+  # 1. Simple metrics -> table-scoped METRICS in Snowflake Semantic Views
+  - name: guest_count
+    type: simple
+    label: "Guest Count"
+    type_params:
+      measure: guest_count_measure
+
+  - name: total_revenue
+    type: simple
+    label: "Total Revenue"
+    type_params:
+      measure: gross_revenue_measure
+
+  - name: total_discounts
+    type: simple
+    label: "Total Discounts"
+    type_params:
+      measure: discount_amount_measure
+
+  - name: tickets_sold
+    type: simple
+    label: "Tickets Sold"
+    type_params:
+      measure: tickets_sold_measure
+
+  - name: sale_count
+    type: simple
+    label: "Sale Count"
+    type_params:
+      measure: sale_count_measure
+
+  # 2. Derived metric -> view-level derived METRIC (no table prefix)
+  - name: net_revenue
+    type: derived
+    label: "Net Revenue"
+    type_params:
+      expr: total_revenue - total_discounts
+      metrics:
+        - name: total_revenue
+        - name: total_discounts
+
+  # 3. Ratio metrics -> view-level derived METRICS with DIV0()
+  - name: avg_order_value
+    type: ratio
+    label: "Average Order Value"
+    type_params:
+      numerator: total_revenue
+      denominator: sale_count
+
+  - name: revenue_per_guest
+    type: ratio
+    label: "Revenue per Guest"
+    type_params:
+      numerator: total_revenue
+      denominator: guest_count
+
+  - name: discount_rate
+    type: ratio
+    label: "Discount Rate"
+    type_params:
+      numerator: total_discounts
+      denominator: total_revenue
+
+  # 4. Cumulative metric -> window METRIC with PARTITION BY EXCLUDING
+  - name: revenue_running_total
+    type: cumulative
+    label: "Cumulative Ticket Revenue"
+    type_params:
+      measure: gross_revenue_measure

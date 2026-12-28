@@ -78,70 +78,8 @@ SELECT
     SIGNUP_DATE
 FROM {{db}}.MARTS.DIM_CUSTOMERS;
 
-DEFINE SEMANTIC VIEW {{db}}.SERVE.TICKET_SALES_ANALYTICS
-    TABLES (
-        SALES AS {{db}}.MARTS.FCT_TICKET_SALES
-            PRIMARY KEY (SALE_ID)
-            WITH SYNONYMS = ('ticket sales', 'orders', 'purchases')
-            COMMENT = 'One row per ski resort ticket sale',
-        CUSTOMERS AS {{db}}.MARTS.DIM_CUSTOMERS
-            PRIMARY KEY (CUSTOMER_ID)
-            WITH SYNONYMS = ('guests', 'buyers')
-            COMMENT = 'One row per guest with segment, state, and loyalty tier'
-    )
-    RELATIONSHIPS (
-        SALES_TO_CUSTOMERS AS SALES (CUSTOMER_ID)
-            REFERENCES CUSTOMERS (CUSTOMER_ID)
-    )
-    DIMENSIONS (
-        SALES.PURCHASE_DATE AS SALES.PURCHASE_DATE
-            WITH SYNONYMS = ('sale date', 'date')
-            COMMENT = 'Calendar date the ticket was purchased',
-        SALES.PURCHASE_MONTH AS SALES.PURCHASE_MONTH
-            WITH SYNONYMS = ('month')
-            COMMENT = 'First day of the purchase month',
-        SALES.TICKET_CATEGORY AS SALES.TICKET_CATEGORY
-            WITH SYNONYMS = ('pass type', 'category')
-            COMMENT = 'Ticket category from the dbt seed',
-        SALES.SALES_CHANNEL AS SALES.SALES_CHANNEL
-            WITH SYNONYMS = ('channel')
-            COMMENT = 'online, ticket_window, or partner',
-        CUSTOMERS.CUSTOMER_SEGMENT AS CUSTOMERS.CUSTOMER_SEGMENT
-            WITH SYNONYMS = ('segment', 'persona')
-            COMMENT = 'Guest persona segment',
-        CUSTOMERS.HOME_STATE AS CUSTOMERS.HOME_STATE
-            WITH SYNONYMS = ('state', 'region')
-            COMMENT = 'Two-letter US state of residence',
-        CUSTOMERS.LOYALTY_TIER AS CUSTOMERS.LOYALTY_TIER
-            WITH SYNONYMS = ('tier', 'loyalty')
-            COMMENT = 'BRONZE, SILVER, GOLD, or PLATINUM'
-    )
-    METRICS (
-        SALES.TOTAL_REVENUE AS SUM(SALES.PURCHASE_AMOUNT)
-            WITH SYNONYMS = ('revenue', 'gross sales')
-            COMMENT = 'Total ticket revenue in USD',
-        SALES.TOTAL_DISCOUNTS AS SUM(COALESCE(SALES.DISCOUNT_AMOUNT, 0))
-            WITH SYNONYMS = ('discounts')
-            COMMENT = 'Total discounts applied in USD',
-        SALES.TICKETS_SOLD AS SUM(SALES.QUANTITY)
-            WITH SYNONYMS = ('units', 'quantity')
-            COMMENT = 'Total number of tickets sold',
-        SALES.SALE_COUNT AS COUNT(SALES.SALE_ID)
-            WITH SYNONYMS = ('transactions', 'sales count')
-            COMMENT = 'Number of ticket sale transactions'
-    )
-    COMMENT = 'DCM: AI-ready semantic layer over dbt marts for Cortex Analyst'
-    AI_SQL_GENERATION 'Round all currency totals to 2 decimal places. Revenue and discounts are in USD.'
-    AI_VERIFIED_QUERIES (
-        revenue_by_segment AS (
-            QUESTION 'What is total revenue and tickets sold by customer segment?'
-            ONBOARDING_QUESTION TRUE
-            SQL 'SELECT * FROM SEMANTIC_VIEW({{db}}.SERVE.TICKET_SALES_ANALYTICS DIMENSIONS CUSTOMERS.CUSTOMER_SEGMENT METRICS SALES.TOTAL_REVENUE, SALES.TICKETS_SOLD) ORDER BY TOTAL_REVENUE DESC'
-        )
-    );
-
-GRANT SELECT ON SEMANTIC VIEW {{db}}.SERVE.TICKET_SALES_ANALYTICS
-    TO DATABASE ROLE {{db}}.MARTS_READ;
+-- Semantic Views (3-layer Composable Base -> Domain + LOD -> Selective Perspectives)
+-- live in 08_semantic_views.sql for clean modular diffs.
 
 DEFINE STREAMLIT {{db}}.SERVE.REVENUE_APP
     FROM 'asset://revenue_app/'
