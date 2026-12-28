@@ -9,7 +9,7 @@
 
 USE SECONDARY ROLES NONE;
 
-USE ROLE <% deployer_role %>;
+USE ROLE <% transformer_role %>;
 USE WAREHOUSE <% wh %>;
 
 -- 1. All 4 semantic views exist and composed views expose non-empty imports metadata.

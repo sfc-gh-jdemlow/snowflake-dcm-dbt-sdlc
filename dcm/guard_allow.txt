@@ -6,3 +6,11 @@
 # The workflows read this file only for pull requests labeled allow-destructive (and for
 # the PROD deploy of such a merged pull request). CODEOWNERS routes it to governance.
 # Remove an entry once its contract release has reached PROD.
+
+# One-time ownership handoff: Semantic Views moved from DCM (08_semantic_views.sql) to
+# dbt/models/semantic/ (via vendored Snowflake-Labs/dbt_semantic_view) so they render
+# directly in the Snowsight dbt DAG while DCM retains SERVE schema and inherited grants.
+DROP:SEMANTIC_VIEW:*.SERVE.TICKET_SALES_ANALYTICS
+DROP:SEMANTIC_VIEW:*.SERVE.SV_GUEST_ENTITIES
+DROP:SEMANTIC_VIEW:*.SERVE.SV_EXEC_REVENUE_PERSPECTIVE
+DROP:SEMANTIC_VIEW:*.SERVE.SV_REGIONAL_OPS_PERSPECTIVE

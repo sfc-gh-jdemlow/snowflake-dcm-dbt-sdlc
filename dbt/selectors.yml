@@ -24,3 +24,9 @@ selectors:
     definition:
       method: tag
       value: reporting
+
+  - name: semantic_views
+    description: 3-layer Composable Semantic Views built via vendored dbt_semantic_view.
+    definition:
+      method: tag
+      value: semantic

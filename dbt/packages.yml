@@ -1,0 +1,2 @@
+packages:
+  - local: vendor/dbt_semantic_view

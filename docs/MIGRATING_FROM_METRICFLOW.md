@@ -4,8 +4,8 @@ This guide walks through retiring **dbt MetricFlow (dbt Semantic Layer)** — an
 
 Compare the concrete before/after files in this repo side by side:
 - **Before (Legacy dbt MetricFlow YAML):** [`examples/metricflow_legacy/ski_resort_metricflow.yml`](../examples/metricflow_legacy/ski_resort_metricflow.yml)
-- **After (Native 3-Layer Composable Snowflake Semantic Views + LOD):** [`dcm/sources/definitions/08_semantic_views.sql`](../dcm/sources/definitions/08_semantic_views.sql)
-- **Automated Reconciliation & Late-Binding CI Guard:** [`sql/validation/06_semantic_views_checks.sql`](../sql/validation/06_semantic_views_checks.sql)
+- **After (Native 3-Layer Composable Snowflake Semantic Views + LOD in the dbt DAG):** [`dbt/models/semantic/`](../dbt/models/semantic/) (`sv_guest_entities.sql`, `ticket_sales_analytics.sql`, `sv_exec_revenue_perspective.sql`, `sv_regional_ops_perspective.sql` using offline vendored `dbt/vendor/dbt_semantic_view` + DCM `INHERITED SELECT ON ALL SEMANTIC VIEWS`)
+- **Automated Reconciliation & Late-Binding CI Guard:** [`dbt/tests/assert_semantic_views_reconcile.sql`](../dbt/tests/assert_semantic_views_reconcile.sql) + [`sql/validation/06_semantic_views_checks.sql`](../sql/validation/06_semantic_views_checks.sql)
 
 ---
 

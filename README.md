@@ -20,7 +20,7 @@ Every change reaches production through a pull request, a dry-run `PLAN` of PROD
 
 ### 3-Layer Composable Semantic Views, LOD & Retiring dbt MetricFlow
 
-`dcm/sources/definitions/08_semantic_views.sql` showcases a production-ready **Composable Semantic View** hierarchy (`SV_GUEST_ENTITIES` -> `TICKET_SALES_ANALYTICS` with `FIXED`/`INCLUDE`/`EXCLUDE` LOD & `PARTITION BY EXCLUDING` window metrics -> diamond selective-import `SV_EXEC_REVENUE_PERSPECTIVE` and `SV_REGIONAL_OPS_PERSPECTIVE`), validated against late-binding breaks by `sql/validation/06_semantic_views_checks.sql`. See [`docs/MIGRATING_FROM_METRICFLOW.md`](docs/MIGRATING_FROM_METRICFLOW.md) and [`examples/metricflow_legacy/ski_resort_metricflow.yml`](examples/metricflow_legacy/ski_resort_metricflow.yml) for the side-by-side dbt MetricFlow retirement guide.
+`dbt/models/semantic/` builds a 3-layer **Composable Semantic View** hierarchy directly inside the **Snowsight dbt Project DAG** (via offline vendored `Snowflake-Labs/dbt_semantic_view` — zero EAI needed on both dbt v2 `2.0.0` and dbt v1 `1.12.3`), while DCM owns the `SERVE` managed-access schema and grants `INHERITED SELECT ON ALL SEMANTIC VIEWS` to `MARTS_READ`. Validated against late-binding breaks by `dbt/tests/assert_semantic_views_reconcile.sql` and `sql/validation/06_semantic_views_checks.sql`. See [`docs/MIGRATING_FROM_METRICFLOW.md`](docs/MIGRATING_FROM_METRICFLOW.md) and [`examples/metricflow_legacy/ski_resort_metricflow.yml`](examples/metricflow_legacy/ski_resort_metricflow.yml) for the side-by-side dbt MetricFlow retirement guide.
 
 ![3-Layer Composable Semantic Views, Perspectives and LOD Metrics](docs/assets/06_composable_semantic_views.png)
 

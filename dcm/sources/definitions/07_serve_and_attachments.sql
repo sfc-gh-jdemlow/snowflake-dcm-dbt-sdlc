@@ -79,7 +79,8 @@ SELECT
 FROM {{db}}.MARTS.DIM_CUSTOMERS;
 
 -- Semantic Views (3-layer Composable Base -> Domain + LOD -> Selective Perspectives)
--- live in 08_semantic_views.sql for clean modular diffs.
+-- live in dbt/models/semantic/ (via Snowflake-Labs/dbt_semantic_view) so they render in
+-- the Snowsight dbt DAG, while DCM owns SERVE and grants INHERITED SELECT to MARTS_READ.
 
 DEFINE STREAMLIT {{db}}.SERVE.REVENUE_APP
     FROM 'asset://revenue_app/'

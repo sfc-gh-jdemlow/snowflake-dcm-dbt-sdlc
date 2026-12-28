@@ -10,7 +10,7 @@ out/
 # Run-time artifacts: logs, downloaded dbt docs and archives, markers, scratch
 build/
 
-# dbt local folders (dbt runs inside Snowflake; these only appear with local dbt)
+# dbt local folders (dbt runs inside Snowflake; vendored dbt_semantic_view lives in dbt/vendor/)
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/

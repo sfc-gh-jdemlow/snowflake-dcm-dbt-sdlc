@@ -73,6 +73,9 @@ BEGIN
     EXECUTE DBT PROJECT {{db}}.DBT_PROJECTS.{{prefix}}
         ARGS = 'build --selector reporting_tables --target {{env | lower}}'
         WRITEBACK = FALSE;
+    EXECUTE DBT PROJECT {{db}}.DBT_PROJECTS.{{prefix}}
+        ARGS = 'build --selector semantic_views --target {{env | lower}}'
+        WRITEBACK = FALSE;
 END;
 
 GRANT ROLE {{transformer}} TO ROLE {{deployer}};

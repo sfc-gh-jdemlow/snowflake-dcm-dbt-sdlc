@@ -21,13 +21,14 @@ flowchart LR
     STG["STAGING Views + ticket_types Seed"]
     MARTS["MARTS: dim_customers, fct_ticket_sales, agg_daily_ticket_sales"]
     RPT["REPORTING: Enforced Contracts (+copy_grants, +copy_tags)"]
+    SERVE_SV["SERVE Semantic Views (dbt_semantic_view): SV_GUEST_ENTITIES -> TICKET_SALES_ANALYTICS -> Perspectives"]
     STG --> MARTS --> RPT
+    MARTS --> SERVE_SV
   end
 
-  subgraph dcm_serve ["DCM: SERVE Consumption Layer"]
+  subgraph dcm_serve ["DCM: SERVE Platform & Consumers"]
     SERVE_DT["SERVE.DAILY_REVENUE (DT + DMF + RAP)"]
     SERVE_V["SERVE.CUSTOMER_DIRECTORY (View)"]
-    SERVE_SV["SERVE.TICKET_SALES_ANALYTICS (Semantic View)"]
     SERVE_APP["SERVE.REVENUE_APP (Streamlit asset://)"]
   end
 
@@ -37,7 +38,6 @@ flowchart LR
   RAW_S --> STG
   MARTS --> SERVE_DT
   MARTS --> SERVE_V
-  MARTS --> SERVE_SV
   SERVE_DT --> SERVE_APP
   SERVE_SV --> SERVE_APP
 ```
@@ -77,7 +77,7 @@ flowchart LR
 
 ![Failure Scenarios Gate Map F1-F6](docs/assets/05_guardrails_map.png)
 
-## 6. 3-Layer Composable Semantic Views, Perspectives & LOD (`08_semantic_views.sql`)
+## 6. 3-Layer Composable Semantic Views, Perspectives & LOD (`dbt/models/semantic/`)
 
 ![3-Layer Composable Semantic Views, Perspectives and LOD Metrics](docs/assets/06_composable_semantic_views.png)
 
