@@ -58,12 +58,17 @@ GRANT USAGE ON FILE FORMAT {{db}}.RAW.CSV_FORMAT TO DATABASE ROLE {{db}}.RAW_WRI
 {{ dbt_build_schema(db, 'MARTS', 'TRANSFORM_BUILD') }}
 {{ dbt_build_schema(db, 'REPORTING', 'TRANSFORM_BUILD') }}
 {{ dbt_build_schema(db, 'DBT_TEST_AUDIT', 'TRANSFORM_BUILD') }}
+-- Semantic Views are authored inside dbt/models/semantic/ (via Snowflake-Labs/dbt_semantic_view)
+-- so they render directly in the Snowsight dbt DAG; DCM still owns SERVE and all grants.
+GRANT USAGE ON SCHEMA {{db}}.SERVE TO DATABASE ROLE {{db}}.TRANSFORM_BUILD;
+GRANT CREATE SEMANTIC VIEW ON SCHEMA {{db}}.SERVE TO DATABASE ROLE {{db}}.TRANSFORM_BUILD;
 
--- MARTS_READ: inherited grants cover all current and future tables, views, and dynamic tables
--- in MARTS, REPORTING, and SERVE.
+-- MARTS_READ: inherited grants cover all current and future tables, views, dynamic tables,
+-- and dbt-built semantic views in MARTS, REPORTING, and SERVE.
 {{ inherited_read(db, 'MARTS', 'MARTS_READ') }}
 {{ inherited_read(db, 'REPORTING', 'MARTS_READ') }}
 {{ inherited_read(db, 'SERVE', 'MARTS_READ') }}
+GRANT INHERITED SELECT ON ALL SEMANTIC VIEWS IN SCHEMA {{db}}.SERVE TO DATABASE ROLE {{db}}.MARTS_READ;
 
 -- The dbt project object (created by `snow dbt deploy`, which stages files first).
 GRANT USAGE ON SCHEMA {{db}}.DBT_PROJECTS TO ROLE {{transformer}};
@@ -99,6 +104,8 @@ DEFINE DATABASE ROLE {{db}}.CI_DEFER_READ
 GRANT USAGE ON DATABASE {{db}} TO DATABASE ROLE {{db}}.CI_DEFER_READ;
 {{ inherited_read(db, 'STAGING', 'CI_DEFER_READ') }}
 {{ inherited_read(db, 'MARTS', 'CI_DEFER_READ') }}
+{{ schema_usage(db, 'SERVE', 'CI_DEFER_READ') }}
+GRANT INHERITED SELECT ON ALL SEMANTIC VIEWS IN SCHEMA {{db}}.SERVE TO DATABASE ROLE {{db}}.CI_DEFER_READ;
 {{ schema_usage(db, 'DBT_PROJECTS', 'CI_DEFER_READ') }}
 GRANT MONITOR ON FUTURE DBT PROJECTS IN SCHEMA {{db}}.DBT_PROJECTS TO DATABASE ROLE {{db}}.CI_DEFER_READ;
 GRANT DATABASE ROLE {{db}}.CI_DEFER_READ TO ROLE {{prefix}}_CI_DEFER;

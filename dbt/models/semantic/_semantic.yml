@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: sv_guest_entities
+    description: >
+      Layer 1 shared base entity Semantic View over MARTS.DIM_CUSTOMERS (built via
+      Snowflake-Labs/dbt_semantic_view). Imported immutably by domain views and perspectives.
+  - name: ticket_sales_analytics
+    description: >
+      Layer 2 core ticket sales domain Semantic View composing sv_guest_entities with
+      MetricFlow-parity derived/ratio/window metrics and FIXED/INCLUDE/EXCLUDE LOD metrics.
+  - name: sv_exec_revenue_perspective
+    description: >
+      Layer 3 Executive Revenue Perspective (diamond selective IMPORTS + AI_VERIFIED_QUERIES INCLUDE).
+  - name: sv_regional_ops_perspective
+    description: >
+      Layer 3 Regional Ops Perspective (diamond selective IMPORTS + AI_VERIFIED_QUERIES IGNORE).

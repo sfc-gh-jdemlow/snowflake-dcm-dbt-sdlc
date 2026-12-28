@@ -36,6 +36,11 @@ models:
       +copy_grants: true
       +copy_tags: true
       +tags: ["reporting"]
+    semantic:
+      +schema: SERVE
+      +materialized: semantic_view
+      +copy_grants: true
+      +tags: ["semantic"]
 
 seeds:
   dbt_project_example:

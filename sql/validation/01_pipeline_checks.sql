@@ -52,9 +52,8 @@ UNION ALL
 SELECT 'raw_sales_freshness',
        CASE WHEN hours_old IS NULL THEN 'SKIP'
             WHEN hours_old <= 24 * 7 THEN 'PASS'
-            WHEN hours_old <= 24 * 30 THEN 'WARN'
-            ELSE 'FAIL' END,
-       COALESCE('newest _LOADED_AT is ' || hours_old || ' hour(s) old (<=7d PASS, <=30d WARN, >30d FAIL)', 'no rows loaded yet')
+            ELSE 'WARN' END,
+       COALESCE('newest _LOADED_AT is ' || hours_old || ' hour(s) old (<=7d PASS, >7d WARN for static demo fixtures)', 'no rows loaded yet')
 FROM freshness
 UNION ALL
 -- Expand -> adopt: once DCM adds LOYALTY_TIER to RAW, dbt must carry it to the dimension and
